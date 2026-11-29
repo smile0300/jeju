@@ -1,6 +1,6 @@
 import { CONFIG } from '../core/config.js';
 import {
-    PARTY_BASE, PARTY_OPTIONS, PARTY_COMBOS, PARTY_METHODS, PARTY_SETUP,
+    PARTY_BASE, PARTY_LITE, PARTY_OPTIONS, PARTY_COMBOS, PARTY_METHODS, PARTY_SETUP,
     PARTY_TEXT, COUPLE_MINUTES, KRW_PER_CNY, partyQuote,
 } from '../../data/party-box.js';
 import { newBookingNo, saveBooking, bookingCardHtml, myBookingsHtml, bindBookingButtons } from '../core/my-bookings.js';
@@ -11,7 +11,7 @@ import { tripChipsHtml } from '../core/trip-days.js';
 // 금액은 위안화(위챗 결제). 한국어 화면에만 원화 환산을 작게 덧붙인다.
 // 접수: /api/event → GAS 'EventOrder' 시트. 결제는 위챗에서 수동 (오픈특가 20팀 동안).
 
-const WHO = ['couple', 'friends', 'family'];
+const WHO = ['lite', 'couple', 'friends', 'family'];
 const lang = () => (window.getLang ? window.getLang() : 'zh');
 const T = () => PARTY_TEXT[lang()] || PARTY_TEXT.zh;
 const pick = (o) => (o && (o[lang()] || o.zh)) || '';
@@ -51,6 +51,11 @@ const optByKey = (k) => PARTY_OPTIONS.find(o => o.key === k);
 /** 상품에 든 것 + 추가로 고른 것 = 실제 주문 옵션 */
 const orderKeys = () => [...new Set([...PARTY_COMBOS[state.who].options, ...state.extras])];
 const hasOpt = (k) => orderKeys().includes(k);
+const isLite = (who = state.who) => who === PARTY_LITE.key;
+/** 상품에 이미 든 물품 (라이트는 풍선·무드 팩이 구성에 들어 있음) */
+const inPackage = (who = state.who) => (isLite(who) ? PARTY_LITE.excludes : PARTY_COMBOS[who].options);
+const hasBalloon = () => isLite() || hasOpt('balloon');
+const quote = (setup = false) => partyQuote(orderKeys(), setup, state.who);
 
 function stepperHtml() {
     const t = T();
@@ -67,8 +72,8 @@ function stepperHtml() {
 function pkgCard(k) {
     const t = T();
     const c = PARTY_COMBOS[k];
-    const q = partyQuote(c.options);
-    const items = [pick(PARTY_BASE.name), ...c.options.map(o => pick(optByKey(o).name))].join(' + ');
+    const q = partyQuote(c.options, false, k);
+    const items = isLite(k) ? pick(PARTY_LITE.desc) : [pick(PARTY_BASE.name), ...c.options.map(o => pick(optByKey(o).name))].join(' + ');
     return `<div class="pb-hero">
         <div class="pb-hero-img">
             <img src="${c.img}" alt="${esc(pick(c.name))}" width="960" height="720" ${k === 'couple' ? 'fetchpriority="high"' : 'loading="lazy"'}>
@@ -80,8 +85,9 @@ function pkgCard(k) {
             <h3 class="pb-hero-name">${esc(pick(c.name))}</h3>
             <p class="pb-hero-items">${esc(items)}</p>
             <p class="pb-hero-hint">⏱ ${esc(pick(c.hint))}</p>
+            ${c.note ? `<p class="pb-hero-hint pb-hero-note">ℹ️ ${esc(pick(c.note))}</p>` : ''}
             <div class="pb-hero-foot">
-                <span class="pb-hero-price">${yuan(q.items)}${krwHint(q.items)}</span>
+                <span class="pb-hero-price">${yuan(q.items)}${krwHint(q.items)}${isLite(k) ? ` <small class="pb-hero-incl">${esc(t.lite_delivery)}</small>` : ''}</span>
                 <button type="button" class="pb-combo-btn" data-pkg="${k}">${esc(t.pkg_select)} →</button>
             </div>
         </div>
@@ -191,19 +197,19 @@ const todayIso = () => {
 function minutesHtml(q, setup) {
     if (setup) return '';
     const t = T();
-    const over = state.who === 'couple' && q.minutes > COUPLE_MINUTES;
+    const over = (state.who === 'couple' || isLite()) && q.minutes > COUPLE_MINUTES;
     return `<p class="pb-minutes${over ? ' over' : ''}">${esc((over ? t.minutes_over : '⏱ ' + t.minutes).replace('{n}', q.minutes))}</p>`;
 }
 
 function summaryHtml() {
     const t = T();
     const setup = state.method === 'setup';
-    const q = partyQuote(orderKeys(), setup);
+    const q = quote(setup);
     return `${minutesHtml(q, setup)}
         <div class="pb-sum-row"><span>${esc(t.sum_items)}</span><span>${yuan(q.items)}</span></div>
         ${hasOpt('liquor') ? `<div class="pb-sum-row"><span>${esc(t.sum_liquor)}</span><span>${esc(t.sum_liquor_v)}</span></div>` : ''}
         ${q.setupFee ? `<div class="pb-sum-row"><span>${esc(t.sum_setup)}</span><span>${yuan(q.setupFee)}</span></div>` : ''}
-        <div class="pb-sum-row"><span>${esc(t.sum_delivery)}</span><span>${q.delivery ? yuan(q.delivery) : esc(t.sum_free)}</span></div>
+        <div class="pb-sum-row"><span>${esc(t.sum_delivery)}</span><span>${q.delivery ? yuan(q.delivery) : esc(isLite() ? t.sum_free_lite : t.sum_free)}</span></div>
         <div class="pb-sum-row pb-sum-total"><span>${esc(t.sum_total)}</span><span>${yuan(q.total)}${krwHint(q.total)}</span></div>
         ${liquorNote()}`;
 }
@@ -214,7 +220,7 @@ const liquorNote = () => (hasOpt('liquor') ? `<p class="pb-note pb-sum-plus">+ $
 /** ② 추가 물품 화면의 '상품에 포함' 줄 */
 function includedHtml() {
     const t = T();
-    const inc = [PARTY_BASE, ...PARTY_COMBOS[state.who].options.map(optByKey)];
+    const inc = isLite() ? PARTY_LITE.parts : [PARTY_BASE, ...PARTY_COMBOS[state.who].options.map(optByKey)];
     return `<div class="pb-sub">✓ ${esc(t.included)}</div>
     <div class="pb-inc">${inc.map(o => `<span class="pb-inc-item"><img src="${o.img}" alt="" width="56" height="56" loading="lazy"><span>${esc(pick(o.name))}</span></span>`).join('')}</div>`;
 }
@@ -222,7 +228,7 @@ function includedHtml() {
 /** ② 화면 아래 지금까지 상품 합계 */
 function runningHtml() {
     const t = T();
-    const q = partyQuote(orderKeys());
+    const q = quote();
     return `<div class="pb-summary">${minutesHtml(q, false)}
         <div class="pb-sum-row pb-sum-total"><span>${esc(t.sum_items)}</span><span>${yuan(q.items)}${krwHint(q.items)}</span></div>
         ${liquorNote()}
@@ -245,7 +251,7 @@ function step1Html() {
 
 function step2Html() {
     const t = T();
-    const inPkg = PARTY_COMBOS[state.who].options;
+    const inPkg = inPackage();
     const rest = PARTY_OPTIONS.filter(o => !inPkg.includes(o.key));
     return `${pickedBar(false)}
         ${includedHtml()}
@@ -281,7 +287,7 @@ function step3Html() {
             ${field('pb-wechat', t.wechat, { ph: t.wechat_ph, required: true })}
             <label class="pb-check"><input type="checkbox" id="pb-surprise" ${state.surprise ? 'checked' : ''}> <span>${esc(t.surprise)}</span></label>
             ${field('pb-card', t.card, { ph: t.card_ph, area: true })}
-            ${hasOpt('balloon') ? field('pb-letter', t.lettering, { ph: t.lettering_ph }) : ''}
+            ${hasBalloon() ? field('pb-letter', t.lettering, { ph: t.lettering_ph }) : ''}
             ${hasOpt('liquor') ? field('pb-liquor', t.liquor, { ph: t.liquor_ph, required: true }) : ''}
             ${field('pb-note', t.note, { ph: t.note_ph, area: true })}
 
@@ -357,7 +363,7 @@ async function submit() {
                 stayName: v('pb-stay'), stayAddr: v('pb-addr'), booker: v('pb-booker'),
                 date: v('pb-date'), checkin: v('pb-checkin'),
                 wechatId: v('pb-wechat'), surprise: state.surprise,
-                card: v('pb-card'), lettering: hasOpt('balloon') ? v('pb-letter') : '', note: v('pb-note'),
+                card: v('pb-card'), lettering: hasBalloon() ? v('pb-letter') : '', note: v('pb-note'),
                 liquor: hasOpt('liquor') ? v('pb-liquor') : '',
                 lang: lang(),
                 userAgent: navigator.userAgent,
@@ -424,7 +430,7 @@ function bind() {
         if (pkg) {
             // 상품을 바꾸면 그 상품에 이미 든 물품은 추가 목록에서 뺀다
             state.who = pkg.dataset.pkg;
-            PARTY_COMBOS[state.who].options.forEach(k => state.extras.delete(k));
+            inPackage().forEach(k => state.extras.delete(k));
             return goStep(2);
         }
         const go = e.target.closest('[data-go]');

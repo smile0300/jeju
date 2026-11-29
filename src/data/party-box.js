@@ -3,7 +3,7 @@
 // 금액은 위안화(¥, 위챗 결제 기준). 문구는 ko/en/zh 3개 모두 채울 것.
 // 사진: public/img/party/*.webp (Gemini Neon으로 만든 효과 예시 이미지 — 화면에 '效果示意图' 표시)
 
-export const PARTY_UPDATED = '2026-11-25';
+export const PARTY_UPDATED = '2026-11-29';
 export const KRW_PER_CNY = 200; // 한국어 화면 참고용 원화 환산 (결제는 위안화)
 const IMG = '/img/party/';
 
@@ -15,6 +15,22 @@ export const PARTY_BASE = {
         zh: '透明礼盒 + 满满鲜花花艺（已保水）+ LED灯串 + 定制留言卡 + 迷你欢迎牌和木画架',
         ko: '투명 기프트 박스 + 풍성한 생화 어레인지(물처리 완료) + LED 와이어 전구 + 맞춤 메시지 카드 + 미니 웰컴보드·이젤',
         en: 'Clear gift box + a full fresh flower arrangement (water-ready) + LED fairy lights + custom message card + mini welcome board & easel',
+    },
+};
+
+// 커플 라이트 (¥298, 배송 포함) — 베이스 박스 대신 쓰는 고정 구성. 원가를 낮추려고
+// 꽃 양 절반 · 18인치 풍선 · 와인잔 제외(객실 잔 사용). 버블풍선·커플 무드 팩은 이미 들어 있어 추가 목록에서 뺀다
+export const PARTY_LITE = {
+    key: 'lite', price: 298, min: 7, excludes: ['balloon', 'couple'],
+    parts: [
+        { img: IMG + 'p-base.webp', name: { zh: '迷你派对盒', ko: '미니 베이스 박스', en: 'Mini base box' } },
+        { img: IMG + 'p-balloon.webp', name: { zh: '18寸波波球', ko: '18인치 버블풍선', en: '18" bubble balloon' } },
+        { img: IMG + 'p-couple.webp', name: { zh: '轻量氛围包', ko: '라이트 무드 팩', en: 'Light mood pack' } },
+    ],
+    desc: {
+        zh: '透明礼盒+迷你鲜花（约基础款一半）+LED灯串+留言卡+迷你欢迎牌 · 18寸波波球+定制字贴 · 桌旗+LED蜡烛2支+花瓣（不含红酒杯，用房间里的杯子）',
+        ko: '투명 박스+미니 생화(베이스의 약 절반)+LED 전구+메시지 카드+미니 웰컴보드 · 18인치 버블풍선+맞춤 레터링 · 테이블 러너+LED 캔들 2p+꽃잎 (와인잔 없음, 객실 잔 사용)',
+        en: 'Clear box + mini fresh flowers (about half the base box) + LED lights + message card + mini welcome board · 18" bubble balloon with lettering · table runner + 2 LED candles + petals (no wine glasses — use the room’s)',
     },
 };
 
@@ -52,6 +68,12 @@ export const PARTY_OPTIONS = [
 
 // 누구와 — 화면 맨 위 탭. 고르면 완성 사진·추천 조합이 바뀐다. 커플은 상대가 씻는 동안(약 10분) 끝낼 수 있는 구성만
 export const PARTY_COMBOS = {
+    lite: { options: [], img: IMG + 'hero-couple.webp',
+            tab: { zh: '💑 情侣·轻量版', ko: '💑 커플 라이트', en: '💑 Couple Light' },
+            name: { zh: '情侣纪念日布置 · 轻量版', ko: '커플 기념일 세팅 · 라이트', en: 'Couple anniversary set-up · Light' },
+            scene: { zh: '预算不多也能给TA一个小惊喜', ko: '부담 없는 가격으로 작은 서프라이즈', en: 'A small surprise on a smaller budget' },
+            hint: { zh: 'TA洗澡的10分钟就能布置好', ko: '상대가 씻는 10분 안에 세팅 끝', en: 'Done in the 10 minutes they spend in the shower' },
+            note: { zh: '图为豪华版示意：轻量版花量约一半、气球18寸、不含红酒杯', ko: '사진은 프리미엄 예시예요. 라이트는 꽃 양 절반·18인치 풍선·와인잔 없음', en: 'Photo shows the full set. Light has about half the flowers, an 18" balloon and no wine glasses' } },
     couple: { options: ['balloon', 'couple'], img: IMG + 'hero-couple.webp',
               tab: { zh: '💑 情侣', ko: '💑 커플', en: '💑 Couple' },
               name: { zh: '情侣纪念日布置', ko: '커플 기념일 세팅', en: 'Couple anniversary set-up' },
@@ -121,7 +143,7 @@ export const PARTY_TEXT = {
         kind: '酒店房间布置套装 · 送货上门', sample: '效果示意图', from: '起', pick_combo: '选这套', picked: '✓ 已选这套',
         combo_title: '推荐组合', base_title: '必选：基础派对盒', opt_title: '自由加购（点击选择）', add: '加入', added: '✓ 已加',
         step1: '选套餐', step2: '加购', step3: '填写预约', next: '下一步', back: '上一步', change: '更改',
-        pkg_title: '① 选择套餐', pkg_select: '选这个', pkg_selected: '✓ 已选', base_note: '每个套餐都包含：',
+        pkg_title: '① 选择套餐', pkg_select: '选这个', pkg_selected: '✓ 已选', base_note: '以下套餐都包含（轻量版除外）：', lite_delivery: '含配送',
         add_title: '② 加购物品（可选）', add_sub: '想更有氛围可以加，不加也可以直接下一步', included: '套餐已含', no_extra: '未加购',
         info_title: '③ 填写预约信息', your_order: '您的选择', extra: '加购',
         base: '必选', open_price: '开业特价', options: '自由加购',
@@ -144,7 +166,7 @@ export const PARTY_TEXT = {
         how_title: '收到后怎么用？', how1: '送达：按约定放前台或门口，送到后微信通知您', how2: '布置：照盒内说明顺序摆放，约10分钟，情侣套餐趁TA洗澡就够', how3: '拍照：关大灯、开氛围灯，打卡出片', how4: '收纳：用完把装饰装回袋子，退房前收好',
         clean: '🧹 酒店清洁提醒：请勿用胶带贴墙，蜡烛均为LED（无明火）；花瓣、气球请在退房前收回袋中，以免酒店收取额外清洁费。',
         busy_warn: '这天代布置已约满，请换一天或选择其他收货方式',
-        sum_items: '商品', sum_setup: '代布置', sum_delivery: '配送费', sum_free: '免费（满¥398）', sum_total: '合计',
+        sum_items: '商品', sum_setup: '代布置', sum_delivery: '配送费', sum_free: '免费（满¥398）', sum_free_lite: '已含在套餐里', sum_total: '合计',
         agree: '我已了解：本商品为定制制作。D-7前全额退款 / D-4~6 退70% / D-2~3 退50% / D-1~当天不退。航班因天气取消（凭证明）可免费改期1次。',
         submit: '提交预约', submitting: '提交中...', fill: '请填写必填项', agree_err: '请先勾选同意退改规则',
         success: '✅ 已收到！我们会通过微信确认库存、酒店情况并发送付款方式。', fail: '❌ 提交失败，请稍后再试。',
@@ -161,7 +183,7 @@ export const PARTY_TEXT = {
         kind: '호텔 객실 기념일 세팅 박스 · 숙소로 배송', sample: '연출 예시 이미지', from: '부터', pick_combo: '이 구성 담기', picked: '✓ 담은 구성',
         combo_title: '추천 조합', base_title: '필수: 베이스 박스', opt_title: '추가 옵션 (눌러서 선택)', add: '담기', added: '✓ 담음',
         step1: '상품 선택', step2: '추가 물품', step3: '예약 정보', next: '다음', back: '이전', change: '변경',
-        pkg_title: '① 상품 선택', pkg_select: '선택', pkg_selected: '✓ 선택됨', base_note: '모든 상품에 포함:',
+        pkg_title: '① 상품 선택', pkg_select: '선택', pkg_selected: '✓ 선택됨', base_note: '모든 상품에 포함 (라이트 제외):', lite_delivery: '배송 포함',
         add_title: '② 추가 물품 (선택)', add_sub: '더 풍성하게 하고 싶다면 추가하세요. 없이 바로 다음으로 가도 됩니다', included: '상품에 포함', no_extra: '추가 없음',
         info_title: '③ 예약 정보 입력', your_order: '선택한 구성', extra: '추가',
         base: '필수', open_price: '오픈특가', options: '추가 옵션',
@@ -184,7 +206,7 @@ export const PARTY_TEXT = {
         how_title: '받은 뒤에는 이렇게', how1: '도착: 약속한 대로 프런트나 문 앞에 두고 위챗으로 알려드려요', how2: '세팅: 박스 안 안내 순서대로 약 10분, 커플은 상대가 씻는 동안이면 충분', how3: '촬영: 큰 불 끄고 무드등 켜고 인생샷', how4: '정리: 다 쓰면 장식을 봉투에 다시 담아 체크아웃 전에 정리',
         clean: '🧹 호텔 청소 안내: 벽에 테이프를 붙이지 마세요. 초는 모두 LED(불꽃 없음)예요. 꽃잎·풍선은 체크아웃 전에 봉투에 담아 주세요. 호텔 추가 청소비를 막을 수 있어요.',
         busy_warn: '이 날은 세팅 대행이 마감됐어요. 다른 날이나 다른 받는 방법을 골라 주세요',
-        sum_items: '상품', sum_setup: '세팅 대행', sum_delivery: '배송비', sum_free: '무료 (¥398 이상)', sum_total: '합계',
+        sum_items: '상품', sum_setup: '세팅 대행', sum_delivery: '배송비', sum_free: '무료 (¥398 이상)', sum_free_lite: '상품가에 포함', sum_total: '합계',
         agree: '주문 제작 상품임을 확인했습니다. D-7 전액 환불 / D-4~6 70% / D-2~3 50% / D-1~당일 환불 불가. 기상 악화로 항공편 결항 시(증빙) 1회 무료 일정 변경.',
         submit: '예약 신청', submitting: '제출 중...', fill: '필수 항목을 입력해 주세요', agree_err: '환불 규정에 동의해 주세요',
         success: '✅ 접수됐습니다! 위챗으로 재고·호텔 확인 후 결제 방법을 보내드립니다.', fail: '❌ 제출에 실패했습니다. 잠시 후 다시 시도해 주세요.',
@@ -201,7 +223,7 @@ export const PARTY_TEXT = {
         kind: 'Hotel room celebration set · delivered to your stay', sample: 'Illustrative image', from: 'from', pick_combo: 'Pick this set', picked: '✓ Selected',
         combo_title: 'Recommended set', base_title: 'Required: base box', opt_title: 'Add-ons (tap to add)', add: 'Add', added: '✓ Added',
         step1: 'Package', step2: 'Add-ons', step3: 'Booking', next: 'Next', back: 'Back', change: 'Change',
-        pkg_title: '① Choose a package', pkg_select: 'Choose', pkg_selected: '✓ Chosen', base_note: 'Every package includes:',
+        pkg_title: '① Choose a package', pkg_select: 'Choose', pkg_selected: '✓ Chosen', base_note: 'Included in every package (except Light):', lite_delivery: 'delivery included',
         add_title: '② Add extras (optional)', add_sub: 'Add more if you like, or skip straight to the next step', included: 'Included', no_extra: 'No extras',
         info_title: '③ Booking details', your_order: 'Your selection', extra: 'Extras',
         base: 'Required', open_price: 'Launch price', options: 'Add-ons',
@@ -224,7 +246,7 @@ export const PARTY_TEXT = {
         how_title: 'After it arrives', how1: 'Delivery: left at the front desk or your door as agreed — we message you on WeChat', how2: 'Set-up: follow the guide in the box, about 10 min (fits in your partner\'s shower)', how3: 'Photos: lights off, mood lights on, shoot away', how4: 'Pack up: put the decorations back in the bag before check-out',
         clean: '🧹 Hotel tip: no tape on the walls, all candles are LED (no flame). Bag up petals and balloons before check-out to avoid extra cleaning fees.',
         busy_warn: 'Set-up service is fully booked that day — pick another day or another delivery method',
-        sum_items: 'Items', sum_setup: 'Set-up', sum_delivery: 'Delivery', sum_free: 'Free (¥398+)', sum_total: 'Total',
+        sum_items: 'Items', sum_setup: 'Set-up', sum_delivery: 'Delivery', sum_free: 'Free (¥398+)', sum_free_lite: 'Included in the price', sum_total: 'Total',
         agree: 'I understand this is made to order. Full refund up to 7 days before / 70% at 4–6 days / 50% at 2–3 days / none from 1 day before. One free date change if your flight is cancelled by weather (with proof).',
         submit: 'Send booking', submitting: 'Sending...', fill: 'Please fill in the required fields', agree_err: 'Please accept the refund policy',
         success: '✅ Received! We will confirm stock and the hotel on WeChat and send you how to pay.', fail: '❌ Could not send. Please try again later.',
@@ -232,12 +254,14 @@ export const PARTY_TEXT = {
     },
 };
 
-/** 고른 옵션 키·세팅 대행 여부 → 금액 (화면과 API가 같은 계산을 쓴다) */
-export function partyQuote(optionKeys = [], setup = false) {
-    const picked = PARTY_OPTIONS.filter(o => optionKeys.includes(o.key));
-    const items = PARTY_BASE.price + picked.reduce((s, o) => s + o.price, 0);
+/** 고른 옵션 키·세팅 대행 여부·상품(who) → 금액 (화면과 API가 같은 계산을 쓴다)
+ *  라이트는 베이스 대신 고정가(배송 포함)이고, 이미 든 풍선·무드 팩은 따로 받지 않는다 */
+export function partyQuote(optionKeys = [], setup = false, who = '') {
+    const lite = who === PARTY_LITE.key;
+    const picked = PARTY_OPTIONS.filter(o => optionKeys.includes(o.key) && !(lite && PARTY_LITE.excludes.includes(o.key)));
+    const items = (lite ? PARTY_LITE.price : PARTY_BASE.price) + picked.reduce((s, o) => s + o.price, 0);
     const setupFee = setup ? PARTY_SETUP.price : 0;
-    const delivery = items >= PARTY_DELIVERY.freeFrom ? 0 : PARTY_DELIVERY.fee;
-    const minutes = PARTY_BASE.min + picked.reduce((s, o) => s + o.min, 0);
+    const delivery = lite || items >= PARTY_DELIVERY.freeFrom ? 0 : PARTY_DELIVERY.fee;
+    const minutes = (lite ? PARTY_LITE.min : PARTY_BASE.min) + picked.reduce((s, o) => s + o.min, 0);
     return { items, setupFee, delivery, total: items + setupFee + delivery, minutes, picked: picked.map(o => o.key) };
 }

@@ -1,7 +1,7 @@
 // 기념일 파티박스 주문 (BETA) → GAS 'EventOrder' 시트 (src/js/features/party.js)
 // 허용한 값만 골라 다시 만들고, 금액은 화면이 보낸 값을 믿지 않고 여기서 같은 표(src/data/party-box.js)로 다시 계산한다.
 import { corsPreflight, jsonResponse, gasUrl } from '../../lib/gas.js';
-import { PARTY_OPTIONS, PARTY_METHODS, PARTY_SETUP, partyQuote } from '../../src/data/party-box.js';
+import { PARTY_OPTIONS, PARTY_METHODS, PARTY_SETUP, PARTY_LITE, PARTY_COMBOS, partyQuote } from '../../src/data/party-box.js';
 
 const OPTION_KEYS = PARTY_OPTIONS.map(o => o.key);
 const METHODS = [...PARTY_METHODS.map(m => m.key), 'setup'];
@@ -40,7 +40,7 @@ export async function onRequest({ request, env }) {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(d.date || '')) ? String(d.date) : '';
   const row = {
     type: 'event_order',
-    who: one(d.who, ['couple', 'friends', 'family']),
+    who: one(d.who, Object.keys(PARTY_COMBOS)),
     options: [...new Set(options)],
     method,
     setupWay: method === 'setup' ? (one(d.setupWay, WAYS) || 'cardkey') : '',
@@ -59,10 +59,13 @@ export async function onRequest({ request, env }) {
   const bookingNo = /^P\d{4}-\d{4}$/.test(String(d.bookingNo || '')) ? String(d.bookingNo) : '';
   if (bookingNo) row.note = `[${bookingNo}]` + (row.note ? ' ' + row.note : '');
 
-  const q = partyQuote(row.options, method === 'setup');
+  // 라이트는 풍선·무드 팩이 구성에 들어 있어 옵션으로 따로 받지 않는다
+  if (row.who === PARTY_LITE.key) row.options = row.options.filter(k => !PARTY_LITE.excludes.includes(k));
+  const q = partyQuote(row.options, method === 'setup', row.who);
   // 시트는 운영자가 읽으므로 한국어 이름도 같이 보낸다
   const ko = (list, key) => (list.find(x => x.key === key)?.name.ko) || '';
   row.optionsKo = row.options.map(k => ko(PARTY_OPTIONS, k)).join(', ');
+  if (row.who === PARTY_LITE.key) row.optionsKo = `[커플 라이트: ${PARTY_LITE.parts.map(x => x.name.ko).join('·')}]` + (row.optionsKo ? ' + ' + row.optionsKo : '');
   row.methodKo = method === 'setup' ? PARTY_SETUP.name.ko : ko(PARTY_METHODS, method);
   row.setupWayKo = row.setupWay ? ko(PARTY_SETUP.ways, row.setupWay) : '';
   Object.assign(row, { itemsCny: q.items, setupCny: q.setupFee, deliveryCny: q.delivery, totalCny: q.total, minutes: q.minutes, setupPerDay: PARTY_SETUP.perDay });
