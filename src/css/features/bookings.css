@@ -51,3 +51,11 @@
 /* 식당 예약 → 맛집 가는 길 */
 .res-eats-hint { display: inline-block; margin-top: 6px; font-size: 0.8rem; font-weight: 700; color: #2563EB; text-decoration: none; }
 .res-eats-hint[hidden] { display: none; }
+
+/* 택배 보관 안내 카드 (예약 유형 = parcel 일 때만) */
+.res-parcel-guide { margin: 0 0 16px; padding: 14px 16px; border-radius: 14px; background: #FFF8EB; border: 1px solid #F6D9A8; color: #5C3D0E; font-size: 0.86rem; line-height: 1.55; }
+.res-parcel-guide[hidden] { display: none; }
+.res-parcel-guide .res-parcel-title { margin: 0 0 6px; font-weight: 800; font-size: 0.95rem; display: flex; align-items: center; gap: 6px; }
+.res-parcel-guide ol { margin: 0 0 8px; padding-left: 1.2em; }
+.res-parcel-guide li { margin: 2px 0; }
+.res-parcel-guide .res-parcel-sub { margin: 4px 0 0; font-size: 0.8rem; color: #7A5A22; }

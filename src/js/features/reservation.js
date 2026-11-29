@@ -6,12 +6,30 @@ import { tripChipsHtml } from '../core/trip-days.js';
 // 예약 확인 카드의 '직원에게 보여주기'용 한국어 종류 이름
 const RES_TYPE_KO = {
     beauty: '미용·네일', restaurant: '식당', activity: '액티비티', cake: '케이크 주문', anniversary: '기념일 세팅',
-    snap: '스냅 촬영', camera: '카메라 대여', other: '기타', food: '식당', course: '코스',
+    snap: '스냅 촬영', camera: '카메라 대여', parcel: '택배 보관', other: '기타', food: '식당', course: '코스',
 };
 const BOOK_TEXT = {
-    zh: { pick_eats: '还没选好餐厅？去美食榜挑一家 →' },
-    ko: { pick_eats: '식당을 아직 못 정했나요? 맛집에서 골라 보기 →' },
-    en: { pick_eats: 'No restaurant in mind? Pick one from Eats →' },
+    zh: {
+        pick_eats: '还没选好餐厅？去美食榜挑一家 →',
+        parcel_title: '快递代收·寄存',
+        parcel_steps: ['提交申请后，我们通过微信发给您济州的收件地址', '网购的韩国商品（Coupang、Olive Young 等）寄到这个地址，我们代收并保管', '在您约好的日期、地点（酒店或机场）交给您'],
+        parcel_fill: '日期填「想取件的日期」，备注里写购物网站、包裹数量和大概尺寸',
+        parcel_fee: '费用按包裹数量和保管天数计算，确认后在微信告知',
+    },
+    ko: {
+        pick_eats: '식당을 아직 못 정했나요? 맛집에서 골라 보기 →',
+        parcel_title: '택배 보관 서비스',
+        parcel_steps: ['신청하면 위챗으로 제주 수령 주소를 보내드려요', '온라인으로 산 물건(쿠팡·올리브영 등)을 그 주소로 보내면 대신 받아 보관해요', '약속한 날짜·장소(숙소·공항)에서 전달해 드려요'],
+        parcel_fill: '날짜에는 받고 싶은 날을, 요청 사항에는 쇼핑몰·택배 개수·대략 크기를 적어 주세요',
+        parcel_fee: '요금은 택배 개수와 보관 일수에 따라 정해지며 위챗으로 안내해요',
+    },
+    en: {
+        pick_eats: 'No restaurant in mind? Pick one from Eats →',
+        parcel_title: 'Parcel Holding',
+        parcel_steps: ['After you apply, we send you a Jeju delivery address on WeChat', 'Ship your online orders (Coupang, Olive Young, etc.) there — we receive and keep them', 'We hand them to you on the agreed date at your hotel or the airport'],
+        parcel_fill: 'Use the date for when you want to pick up; in the note, list the shop, number of parcels and rough size',
+        parcel_fee: 'The fee depends on the number of parcels and days stored — we confirm it on WeChat',
+    },
 };
 const curLang = () => (window.getLang ? window.getLang() : 'zh');
 
@@ -24,6 +42,7 @@ const RES_TYPE_MAP = {
     anniversary: { key: 'res.type.anniversary', icon: '💝' },
     snap:       { key: 'res.type.snap',       icon: '📸' },
     camera:      { key: 'res.type.camera',      icon: '📷' },
+    parcel:      { key: 'res.type.parcel',      icon: '📦' },
     other:      { key: 'res.type.other',      icon: '📋' },
 };
 
@@ -78,6 +97,7 @@ export function initBookingExtras() {
         hint.textContent = (BOOK_TEXT[curLang()] || BOOK_TEXT.zh).pick_eats;
         hint.hidden = window.currentReservationType !== 'restaurant';
     }
+    renderParcelGuide();
 
     if (!document.body.dataset.tripDaysBound) {
         document.body.dataset.tripDaysBound = '1';
@@ -126,6 +146,26 @@ export function changeReservationType(type) {
     if (select) select.dataset.type = window.currentReservationType;
     const hint = document.getElementById('res-eats-hint');
     if (hint) hint.hidden = window.currentReservationType !== 'restaurant';
+    renderParcelGuide();
+}
+
+/** 택배 보관을 고르면 이용 방법 카드를 양식 위에 (다른 유형이면 숨김) */
+function renderParcelGuide() {
+    const form = document.getElementById('reservation-form');
+    if (!form) return;
+    let box = document.getElementById('res-parcel-guide');
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'res-parcel-guide';
+        box.className = 'res-parcel-guide';
+        form.insertAdjacentElement('beforebegin', box);
+    }
+    const T = BOOK_TEXT[curLang()] || BOOK_TEXT.zh;
+    box.innerHTML = `<p class="res-parcel-title"><i class="ph-duotone ph-package"></i> ${T.parcel_title}</p>
+        <ol>${T.parcel_steps.map(s => `<li>${s}</li>`).join('')}</ol>
+        <p class="res-parcel-sub">${T.parcel_fill}</p>
+        <p class="res-parcel-sub">${T.parcel_fee}</p>`;
+    box.hidden = window.currentReservationType !== 'parcel';
 }
 
 /** flatpickr 날짜·시간 선택기 초기화 */
