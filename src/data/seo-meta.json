@@ -1,0 +1,57 @@
+{
+    "home": {
+        "title": "Jeju Live - Real-time Jeju Travel Info & Live CCTV | 济州岛实时监控·旅行信息",
+        "desc": "Jeju Island real-time travel guide for tourists: live Hallasan CCTV, weather, airport flights (CJU), Hallasan trail status, lost & found and festivals. 济州岛实时监控画面、天气、航班、汉拿山、失物招领和节庆活动。漢拏山即時影像。",
+        "keywords": "Jeju travel guide, Jeju live CCTV, 济州岛旅行, 济州岛实时监控, 濟州島即時影像, jeju-live.com, Jeju Island tourists, 제주도 여행"
+    },
+    "weather": {
+        "title": "Jeju Island Weather Forecast Today - Jeju Live | 济州天气预报",
+        "desc": "Live Jeju Island weather forecasts for all regions: Jeju City, Seogwipo, Hallasan, Aewol, Hyeopjae, Seongsan, Udo and more. Hourly & weekly forecasts. 济州岛实时天气预报。",
+        "keywords": "Jeju weather today, 济州岛天气, Jeju Island forecast, 제주 날씨, Jeju rain wind temperature"
+    },
+    "hallasan": {
+        "title": "Hallasan Live CCTV & Trail Status Today - Jeju Live | 汉拿山实时监控 漢拏山即時影像",
+        "desc": "Watch live Hallasan CCTV — Baengnokdam summit, Witseoreum, 1100 Highland and Eoseungsaengak — and check whether Seongpanak, Gwaneumsa, Eorimok and Yeongsil trails are open, closed or restricted today, plus 20 easy oreums by bus or taxi. 汉拿山实时监控（白鹿潭·威势岳·1100高地）和登山路今日开放状态。漢拏山即時影像與步道開放狀態。",
+        "keywords": "Hallasan CCTV, Hallasan live cam, Hallasan trail open closed, Hallasan hiking today, 1100 Highland live, 汉拿山实时监控, 济州岛实时监控, 漢拏山即時影像, 濟州島即時影像, 1100高地即時影像, 汉拿山登山条件, 汉拿山预约, 한라산 CCTV, 한라산 등산 통제, Jeju oreum, 济州火山丘, 제주 오름 추천"
+    },
+    "airport": {
+        "title": "Jeju Airport (CJU) Live Flight Status - Jeju Live | 济州机场实时航班",
+        "desc": "Real-time Jeju International Airport (CJU) arrivals and departures. Check flight delays, cancellations, and gate information. 济州岛机场实时到达·出发航班查询。",
+        "keywords": "Jeju airport CJU flights, 济州机场航班, Jeju flight arrivals departures, 제주공항 실시간, Jeju airport delay cancel"
+    },
+    "lost": {
+        "title": "Jeju Island Lost & Found Service - Jeju Live | 济州失物招领",
+        "desc": "Lost something in Jeju? Our professional lost & found service helps foreigners recover items from taxis, buses, airports, and tourist sites. 在济州岛丢失物品？联系我们帮您找回。",
+        "keywords": "Jeju lost and found, 济州岛失物招领, lost item Jeju taxi bus, 제주 분실물, Korea LOST112 English, Jeju lost phone wallet passport"
+    },
+    "festival": {
+        "title": "Jeju Island Festivals & Events - Jeju Live | 济州节庆活动",
+        "desc": "Current and upcoming festivals, cultural events and seasonal highlights in Jeju Island, with dates and places. 济州岛正在举办和即将举办的节庆活动。",
+        "keywords": "Jeju festivals 2026, Jeju festivals 2027, 济州岛节日活动, Jeju Island events, 제주 축제, Jeju seasonal events"
+    },
+    "trip": {
+        "title": "Jeju Trip Planner: Weather & Festivals for Your Dates - Jeju Live | 济州行程助手",
+        "desc": "Enter your Jeju travel dates to see the forecast or typical weather, what to wear, and festivals during your trip. 输入旅行日期，查看济州天气、穿衣建议和节庆活动。",
+        "keywords": "Jeju trip planner, Jeju weather by date, 济州行程, 济州天气穿衣, 제주 여행 일정 날씨"
+    },
+    "course": {
+        "title": "Jeju Travel Routes: Day Trips to 6 Days - Jeju Live | 济州推荐路线",
+        "desc": "Jeju Island routes by duration and area — east, west, south, north, Udo, Jungmun, Aewol, forests, sunset, seasonal (canola, hydrangea, silver grass, camellia) and rainy-day options. 济州岛东线、西线、南线、牛岛、中文、涯月、森林和季节限定路线，从当日到6天5晚。",
+        "keywords": "Jeju itinerary, Jeju east west route, Udo day trip, Jungmun day trip, Aewol cafe route, Jeju camellia, 济州路线, 济州东线西线, 牛岛一日游, 中文旅游区路线, 涯月咖啡馆, 济州山茶花, 제주 추천 코스, 우도 코스, 중문 코스, 애월 코스"
+    },
+    "charter": {
+        "title": "Jeju Ride Share, Taxi & Bus Fares - Jeju Live | 济州拼车·打车公交价格",
+        "desc": "Find travelers to share a ride in Jeju, plus official taxi and bus fares and private car reference prices. 济州拼车对接、出租车和公交车官方价格、包车参考价。",
+        "keywords": "Jeju ride share, Jeju taxi fare, Jeju bus fare, Jeju private car hire, 济州拼车, 济州打车价格, 济州公交, 济州包车, 제주 동승, 제주 택시 요금, 제주 버스 요금"
+    },
+    "eats": {
+        "title": "Jeju Restaurants & Cafés Finder (BETA) - Jeju Live | 济州美食筛选",
+        "desc": "Find Jeju restaurants and cafés by area, food, price per person and features — black pork, seafood, noodles, local favorites, solo-friendly, Chinese menu. 按区域、菜系、人均价格筛选济州餐厅和咖啡馆。",
+        "keywords": "Jeju restaurants, Jeju black pork, Jeju seafood, Jeju cafe, Jeju local food, 济州美食, 济州黑猪肉, 济州海鲜, 济州咖啡馆, 济州本地人餐厅, 제주 맛집, 제주 흑돼지, 제주 향토음식"
+    },
+    "party": {
+        "title": "Jeju Anniversary Party Box to Your Hotel (BETA) - Jeju Live | 济州纪念日派对盒",
+        "desc": "Self-setup anniversary and birthday party box delivered to your Jeju hotel front desk or Airbnb — fresh flowers, LED lights, bubble balloon, no tape, nothing to return. 济州酒店纪念日·生日布置派对盒，入住前送到前台，不粘墙不用归还。",
+        "keywords": "Jeju anniversary surprise, Jeju hotel room decoration, Jeju birthday party box, 济州纪念日布置, 济州酒店布置, 济州生日惊喜, 济州求婚布置, 제주 기념일 이벤트, 제주 호텔 이벤트"
+    }
+}

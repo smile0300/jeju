@@ -9,13 +9,13 @@
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
+const { execFileSync } = require('child_process');
 
 const SITE = 'https://jeju-live.com';
 const ROOT = path.join(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 const LANGS = ['en', 'zh'];
 const HREFLANG = { en: 'en', zh: 'zh-CN' };
-const TODAY = new Date().toISOString().slice(0, 10);
 
 const UI = {
     en: {
@@ -304,7 +304,7 @@ ${sources}`;
                 headline: c.h1,
                 description: c.desc,
                 inLanguage: HREFLANG[lang],
-                dateModified: TODAY,
+                dateModified: guideDate(cat, guide) || undefined,
                 mainEntityOfPage: canonical,
                 publisher: { '@type': 'Organization', name: 'Jeju Live', url: SITE + '/' }
             },
@@ -366,23 +366,52 @@ ${otherHubsHtml(cat, lang)}`;
 
 // SPA 라우트 우선순위 (dist/*.html 중 목록에 없는 라우트는 0.6)
 const ROUTE_PRIORITY = { '': ['1.0', 'daily'], lost: ['0.95', 'daily'], weather: ['0.9', 'hourly'], airport: ['0.85', 'hourly'], hallasan: ['0.8', 'daily'], festival: ['0.75', 'weekly'] };
-const SITEMAP_EXCLUDE = new Set(['index', '404', 'admin', 'admin-reply']);
+// 그 밖에 noindex 메타가 있는 페이지(admin-candidates 등)는 자동으로 빠진다
+const SITEMAP_EXCLUDE = new Set(['index', '404']);
+const isNoindex = file => /<meta\s+name="robots"\s+content="[^"]*noindex/i.test(fs.readFileSync(file, 'utf-8'));
+
+// lastmod = 해당 화면을 이루는 파일들의 마지막 커밋일.
+// 매 빌드일을 넣으면 검색엔진이 lastmod 자체를 무시하게 되므로, 날짜를 못 구하면 lastmod를 아예 뺀다.
+const ROUTE_SOURCES = {
+    '': ['src/parts/core/home.html'],
+    weather: ['src/parts/features/weather.html', 'src/js/features/weather.js'],
+    hallasan: ['src/parts/features/hallasan.html', 'src/js/features/hallasan.js', 'src/data/oreums.js', 'src/data/hikes.js'],
+    airport: ['src/parts/features/airport.html', 'src/js/features/airport.js'],
+    festival: ['src/parts/features/festival.html', 'public/assets/curated_festivals.js'],
+    lost: ['src/parts/features/lost-found.html', 'src/js/features/lost-found.v1.js'],
+    trip: ['src/parts/features/trip.html', 'src/js/features/trip.js'],
+    course: ['src/parts/features/course.html', 'src/js/features/course.js', 'src/data/courses.js'],
+    charter: ['src/parts/features/charter.html', 'src/data/charter.js', 'src/data/taxi.js'],
+    eats: ['src/parts/features/eats.html', 'src/data/eats.js'],
+    party: ['src/parts/features/party.html', 'src/data/party-box.js']
+};
+function gitDate(files) {
+    try {
+        const out = execFileSync('git', ['log', '-1', '--format=%cs', '--', ...files], { cwd: ROOT, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+        return /^\d{4}-\d{2}-\d{2}$/.test(out) ? out : null;
+    } catch { return null; }
+}
+const guideDate = (cat, g) => gitDate([`seo/${cat.key}-guides/${g._file}`]);
+const hubDate = (cat, guides) => gitDate(guides.map(g => `seo/${cat.key}-guides/${g._file}`).concat(cat.showcase ? ['seo/cases.json', 'seo/reviews.json'] : []));
+const lastmod = d => d ? `<lastmod>${d}</lastmod>` : '';
 
 function buildSitemap(groups) {
     const routes = [''].concat(
-        fs.readdirSync(DIST).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5)).filter(r => !SITEMAP_EXCLUDE.has(r)).sort()
+        fs.readdirSync(DIST).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5))
+            .filter(r => !SITEMAP_EXCLUDE.has(r) && !isNoindex(path.join(DIST, `${r}.html`))).sort()
     );
     const urls = routes.map(r => {
         const [priority, freq] = ROUTE_PRIORITY[r] || ['0.6', 'weekly'];
-        return `  <url><loc>${SITE}/${r}</loc><lastmod>${TODAY}</lastmod><changefreq>${freq}</changefreq><priority>${priority}</priority></url>`;
+        const d = ROUTE_SOURCES[r] ? gitDate(ROUTE_SOURCES[r]) : null;
+        return `  <url><loc>${SITE}/${r}</loc>${lastmod(d)}<changefreq>${freq}</changefreq><priority>${priority}</priority></url>`;
     });
     const altLinks = make => LANGS.map(l => `<xhtml:link rel="alternate" hreflang="${HREFLANG[l]}" href="${make(l)}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${make('en')}"/>`;
     groups.forEach(({ cat, guides }) => LANGS.forEach(lang => {
         const hub = l => hubUrl(cat, l);
-        urls.push(`  <url><loc>${hub(lang)}</loc><lastmod>${TODAY}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority>${altLinks(hub)}</url>`);
+        urls.push(`  <url><loc>${hub(lang)}</loc>${lastmod(hubDate(cat, guides))}<changefreq>weekly</changefreq><priority>0.8</priority>${altLinks(hub)}</url>`);
         guides.forEach(g => {
             const make = l => guideUrl(cat, l, g.slug);
-            urls.push(`  <url><loc>${make(lang)}</loc><lastmod>${TODAY}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority>${altLinks(make)}</url>`);
+            urls.push(`  <url><loc>${make(lang)}</loc>${lastmod(guideDate(cat, g))}<changefreq>monthly</changefreq><priority>0.8</priority>${altLinks(make)}</url>`);
         });
     }));
     return `<?xml version="1.0" encoding="UTF-8"?>
@@ -404,6 +433,7 @@ async function main() {
         const dir = path.join(__dirname, `${cat.key}-guides`);
         const guides = fs.readdirSync(dir).filter(f => f.endsWith('.json')).map(f => {
             const g = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf-8'));
+            g._file = f; // lastmod·dateModified용 (커밋 날짜 조회)
             LANGS.forEach(l => { if (!g[l]) throw new Error(`${cat.key}-guides/${f}: missing "${l}" content`); });
             return g;
         }).sort((a, b) => (a.order ?? 99) - (b.order ?? 99));

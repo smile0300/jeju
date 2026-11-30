@@ -9,63 +9,8 @@ if (!fs.existsSync(indexFile)) {
     process.exit(1);
 }
 
-const SEO_META = {
-    'home': {
-        title: 'Jeju Live - Real-time Jeju Island Travel Info | 济州岛实时旅行信息',
-        desc: 'Jeju Island real-time travel guide for tourists: live weather, airport flights (CJU), Hallasan trail status, lost & found, and festivals. 济州岛实时天气·航班·失物招领·汉拿山·节庆活动。',
-        keywords: 'Jeju travel guide, 济州岛旅行, jeju-live.com, Jeju Island tourists, 제주도 여행'
-    },
-    'weather': {
-        title: 'Jeju Island Weather Forecast Today - Jeju Live | 济州天气预报',
-        desc: 'Live Jeju Island weather forecasts for all regions: Jeju City, Seogwipo, Hallasan, Aewol, Hyeopjae, Seongsan, Udo and more. Hourly & weekly forecasts. 济州岛实时天气预报。',
-        keywords: 'Jeju weather today, 济州岛天气, Jeju Island forecast, 제주 날씨, Jeju rain wind temperature'
-    },
-    'hallasan': {
-        title: 'Hallasan Mountain Trail Open/Closed Status - Jeju Live | 汉拿山登山信息',
-        desc: 'Real-time Hallasan Mountain trail status — open, closed, or restricted. Check Seongpanak, Gwaneumsa, Eorimok, and Yeongsil trail conditions before hiking, plus 20 easy Jeju oreums (volcanic cones) reachable by bus or taxi. 汉拿山登山路实时通行状态及济州火山丘推荐。',
-        keywords: 'Hallasan trail open closed, Hallasan hiking today, 汉拿山登山条件, Hallasan weather, 한라산 등산 통제, Jeju oreum, 济州火山丘, 제주 오름 추천, Saebyeol Oreum'
-    },
-    'airport': {
-        title: 'Jeju Airport (CJU) Live Flight Status - Jeju Live | 济州机场实时航班',
-        desc: 'Real-time Jeju International Airport (CJU) arrivals and departures. Check flight delays, cancellations, and gate information. 济州岛机场实时到达·出发航班查询。',
-        keywords: 'Jeju airport CJU flights, 济州机场航班, Jeju flight arrivals departures, 제주공항 실시간, Jeju airport delay cancel'
-    },
-    'lost': {
-        title: 'Jeju Island Lost & Found Service - Jeju Live | 济州失物招领',
-        desc: 'Lost something in Jeju? Our professional lost & found service helps foreigners recover items from taxis, buses, airports, and tourist sites. 在济州岛丢失物品？联系我们帮您找回。',
-        keywords: 'Jeju lost and found, 济州岛失物招领, lost item Jeju taxi bus, 제주 분실물, Korea LOST112 English, Jeju lost phone wallet passport'
-    },
-    'festival': {
-        title: 'Jeju Island Festivals & Events - Jeju Live | 济州节庆活动',
-        desc: 'Discover current and upcoming festivals, cultural events, and seasonal highlights in Jeju Island. Updated monthly. 济州岛精彩节庆活动一览。',
-        keywords: 'Jeju festivals 2026, 济州岛节日活动, Jeju Island events, 제주 축제, Jeju seasonal events'
-    },
-    'trip': {
-        title: 'Jeju Trip Planner: Weather & Festivals for Your Dates - Jeju Live | 济州行程助手',
-        desc: 'Enter your Jeju travel dates to see the forecast or typical weather, what to wear, and festivals during your trip. 输入旅行日期，查看济州天气、穿衣建议和节庆活动。',
-        keywords: 'Jeju trip planner, Jeju weather by date, 济州行程, 济州天气穿衣, 제주 여행 일정 날씨'
-    },
-    'course': {
-        title: 'Jeju Travel Routes: Day Trips to 6 Days - Jeju Live | 济州推荐路线',
-        desc: 'Jeju Island routes by duration and area — east, west, south, north, Udo, Jungmun, Aewol, forests, sunset, seasonal (canola, hydrangea, silver grass, camellia) and rainy-day options. 济州岛东线、西线、南线、牛岛、中文、涯月、森林和季节限定路线，从当日到6天5晚。',
-        keywords: 'Jeju itinerary, Jeju east west route, Udo day trip, Jungmun day trip, Aewol cafe route, Jeju camellia, 济州路线, 济州东线西线, 牛岛一日游, 中文旅游区路线, 涯月咖啡馆, 济州山茶花, 제주 추천 코스, 우도 코스, 중문 코스, 애월 코스'
-    },
-    'charter': {
-        title: 'Jeju Ride Share, Taxi & Bus Fares - Jeju Live | 济州拼车·打车公交价格',
-        desc: 'Find travelers to share a ride in Jeju, plus official taxi and bus fares and private car reference prices. 济州拼车对接、出租车和公交车官方价格、包车参考价。',
-        keywords: 'Jeju ride share, Jeju taxi fare, Jeju bus fare, Jeju private car hire, 济州拼车, 济州打车价格, 济州公交, 济州包车, 제주 동승, 제주 택시 요금, 제주 버스 요금'
-    },
-    'eats': {
-        title: 'Jeju Restaurants & Cafés Finder (BETA) - Jeju Live | 济州美食筛选',
-        desc: 'Find Jeju restaurants and cafés by area, food, price per person and features — black pork, seafood, noodles, local favorites, solo-friendly, Chinese menu. 按区域、菜系、人均价格筛选济州餐厅和咖啡馆。',
-        keywords: 'Jeju restaurants, Jeju black pork, Jeju seafood, Jeju cafe, Jeju local food, 济州美食, 济州黑猪肉, 济州海鲜, 济州咖啡馆, 济州本地人餐厅, 제주 맛집, 제주 흑돼지, 제주 향토음식'
-    },
-    'party': {
-        title: 'Jeju Anniversary Party Box to Your Hotel (BETA) - Jeju Live | 济州纪念日派对盒',
-        desc: 'Self-setup anniversary and birthday party box delivered to your Jeju hotel front desk or Airbnb — fresh flowers, LED lights, bubble balloon, no tape, nothing to return. 济州酒店纪念日·生日布置派对盒，入住前送到前台，不粘墙不用归还。',
-        keywords: 'Jeju anniversary surprise, Jeju hotel room decoration, Jeju birthday party box, 济州纪念日布置, 济州酒店布置, 济州生日惊喜, 济州求婚布置, 제주 기념일 이벤트, 제주 호텔 이벤트'
-    }
-};
+// 경로별 title/description/keywords — src/data/seo-meta.json 한 곳에서 관리 (SPA 화면 전환 시 ui.js도 같은 파일을 씀)
+const SEO_META = require('./src/data/seo-meta.json');
 
 // 경로별 고유 소개 문단 — 각 경로 HTML에서 해당 섹션 끝에만 주입 (홈 중복 본문 판정 방지)
 // 현재 UI 언어(html[lang])에 맞는 문단 하나만 보이고, 3언어 모두 크롤러가 읽음
@@ -76,9 +21,9 @@ const ROUTE_INTRO = {
         ko: '제주는 북쪽 해안, 남쪽 서귀포, 가운데 한라산의 날씨가 크게 다르고 빠르게 바뀝니다. 이 페이지는 제주시·애월·협재·성산·우도·서귀포 등 지역별 현재 날씨와 시간별·주간 예보, 바람, 비, 대기질을 기상청 자료로 보여줍니다.'
     },
     'hallasan': {
-        en: 'Check whether Hallasan trails are open, closed or restricted today before you go. Seongpanak and Gwaneumsa, the two trails to the Baengnokdam summit crater, need an advance reservation on the official Hallasan National Park booking site; Eorimok, Yeongsil and Donnaeko do not. Trails close in heavy rain, snow or strong wind, so check the status on the morning of your hike. The Oreum tab lists easier volcanic cones you can reach by bus or taxi.',
-        zh: '出发前查看汉拿山各登山路线今天是开放、关闭还是限制通行。通往山顶白鹿潭的城板岳和观音寺两条路线需要提前在汉拿山国立公园官方网站预约，御里牧、灵室、敦乃克路线无需预约。遇到大雨、大雪或强风时路线会关闭，请在登山当天早上再确认一次。火山丘标签页介绍了坐公交或出租车就能到的轻松路线。',
-        ko: '한라산 탐방로가 오늘 개방·통제·부분통제인지 출발 전에 확인하세요. 백록담 정상으로 가는 성판악·관음사 코스는 한라산국립공원 탐방예약이 필요하고, 어리목·영실·돈내코 코스는 예약 없이 오를 수 있습니다. 호우·대설·강풍 때는 통제되니 산행 당일 아침에 다시 확인하세요. 오름 탭에는 버스나 택시로 갈 수 있는 쉬운 오름을 모았습니다.'
+        en: 'Watch the live Hallasan CCTV — Baengnokdam summit, Witseoreum, 1100 Highland and Eoseungsaengak — to see snow, fog and crowds right now. Check whether Hallasan trails are open, closed or restricted today before you go. Seongpanak and Gwaneumsa, the two trails to the Baengnokdam summit crater, need an advance reservation on the official Hallasan National Park booking site; Eorimok, Yeongsil and Donnaeko do not. Trails close in heavy rain, snow or strong wind, so check the status on the morning of your hike. The Oreum tab lists easier volcanic cones you can reach by bus or taxi.',
+        zh: '通过汉拿山实时监控画面（白鹿潭山顶、威势岳、1100高地、御乘生岳）直接查看现在的积雪、云雾和人流。出发前查看汉拿山各登山路线今天是开放、关闭还是限制通行。通往山顶白鹿潭的城板岳和观音寺两条路线需要提前在汉拿山国立公园官方网站预约，御里牧、灵室、敦乃克路线无需预约。遇到大雨、大雪或强风时路线会关闭，请在登山当天早上再确认一次。火山丘标签页介绍了坐公交或出租车就能到的轻松路线。',
+        ko: '백록담·윗세오름·1100고지·어승생악 실시간 CCTV로 지금의 눈, 안개, 혼잡을 바로 확인할 수 있습니다. 한라산 탐방로가 오늘 개방·통제·부분통제인지 출발 전에 확인하세요. 백록담 정상으로 가는 성판악·관음사 코스는 한라산국립공원 탐방예약이 필요하고, 어리목·영실·돈내코 코스는 예약 없이 오를 수 있습니다. 호우·대설·강풍 때는 통제되니 산행 당일 아침에 다시 확인하세요. 오름 탭에는 버스나 택시로 갈 수 있는 쉬운 오름을 모았습니다.'
     },
     'airport': {
         en: 'Live arrivals and departures for Jeju International Airport (CJU), with delays, cancellations and gate information from Korea Airports Corporation. Check your flight before heading to the airport, especially when wind or fog warnings are in effect — Jeju flights are often delayed or cancelled in bad weather.',
@@ -174,30 +119,33 @@ const routes = [
 
 let indexHtmlContent = fs.readFileSync(indexFile, 'utf-8');
 
-routes.forEach(route => {
-    let routeHtml = indexHtmlContent;
-    const meta = SEO_META[route];
-    
-    if (meta) {
-        routeHtml = routeHtml.replace(/<title>.*<\/title>/is, `<title>${meta.title}</title>`);
-        routeHtml = routeHtml.replace(/<meta\s+name="description"\s+content="[^"]*"/is, `<meta name="description" content="${meta.desc}"`);
-        routeHtml = routeHtml.replace(/<meta\s+name="keywords"\s+content="[^"]*"/is, `<meta name="keywords" content="${meta.keywords}"`);
-        routeHtml = routeHtml.replace(/<link\s+rel="canonical"\s+href="[^"]*"/is, `<link rel="canonical" href="https://jeju-live.com/${route}"`);
-        routeHtml = routeHtml.replace(/<meta\s+property="og:title"\s+content="[^"]*"/is, `<meta property="og:title" content="${meta.title}"`);
-        routeHtml = routeHtml.replace(/<meta\s+property="og:description"\s+content="[^"]*"/is, `<meta property="og:description" content="${meta.desc}"`);
-        routeHtml = routeHtml.replace(/<meta\s+property="og:url"\s+content="[^"]*"/is, `<meta property="og:url" content="https://jeju-live.com/${route}"`);
-        routeHtml = routeHtml.replace(/<meta\s+name="twitter:title"\s+content="[^"]*"/is, `<meta name="twitter:title" content="${meta.title}"`);
-        routeHtml = routeHtml.replace(/<meta\s+name="twitter:description"\s+content="[^"]*"/is, `<meta name="twitter:description" content="${meta.desc}"`);
-    }
+// title·description·keywords·canonical·OG·Twitter 메타를 해당 경로 값으로 교체
+function applyMeta(html, meta, url) {
+    if (!meta) return html;
+    return html
+        .replace(/<title>.*<\/title>/is, `<title>${meta.title}</title>`)
+        .replace(/<meta\s+name="description"\s+content="[^"]*"/is, `<meta name="description" content="${meta.desc}"`)
+        .replace(/<meta\s+name="keywords"\s+content="[^"]*"/is, `<meta name="keywords" content="${meta.keywords}"`)
+        .replace(/<link\s+rel="canonical"\s+href="[^"]*"/is, `<link rel="canonical" href="${url}"`)
+        .replace(/<meta\s+property="og:title"\s+content="[^"]*"/is, `<meta property="og:title" content="${meta.title}"`)
+        .replace(/<meta\s+property="og:description"\s+content="[^"]*"/is, `<meta property="og:description" content="${meta.desc}"`)
+        .replace(/<meta\s+property="og:url"\s+content="[^"]*"/is, `<meta property="og:url" content="${url}"`)
+        .replace(/<meta\s+name="twitter:title"\s+content="[^"]*"/is, `<meta name="twitter:title" content="${meta.title}"`)
+        .replace(/<meta\s+name="twitter:description"\s+content="[^"]*"/is, `<meta name="twitter:description" content="${meta.desc}"`);
+}
 
+routes.forEach(route => {
+    let routeHtml = applyMeta(indexHtmlContent, SEO_META[route], `https://jeju-live.com/${route}`);
     routeHtml = applyRouteBody(routeHtml, route);
 
     fs.writeFileSync(path.join(distDir, `${route}.html`), routeHtml);
     console.log(`Generated HTML with SEO for ${route}.html`);
 });
 
-// 홈(index.html): 로고 H1만 남기고 섹션 H1은 h2로 강등 (라우트 HTML 생성 후에 해야 템플릿이 안 바뀜)
-const homeHtml = indexHtmlContent.replace(/<h1(?! class="main-logo")(\s[^>]*)?>([\s\S]*?)<\/h1>/g, '<h2$1>$2</h2>');
+// 홈(index.html): 홈 메타 적용 + 로고 H1만 남기고 섹션 H1은 h2로 강등 (라우트 HTML 생성 후에 해야 템플릿이 안 바뀜)
+// spa-fallback.js가 이 파일을 복사해 noindex 사본(/pickup 등)을 만들므로 그 사본도 홈 메타를 따름
+const homeHtml = applyMeta(indexHtmlContent, SEO_META.home, 'https://jeju-live.com/')
+    .replace(/<h1(?! class="main-logo")(\s[^>]*)?>([\s\S]*?)<\/h1>/g, '<h2$1>$2</h2>');
 fs.writeFileSync(indexFile, homeHtml);
 
 console.log('Post-build SPA pre-rendering complete.');

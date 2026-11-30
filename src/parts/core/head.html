@@ -78,54 +78,46 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           "name": "Jeju Live",
           "description": "Real-time Jeju Island travel information for foreign tourists — weather, flights, Hallasan, lost & found, festivals.",
           "inLanguage": ["en", "zh-CN", "ko"],
-          "potentialAction": {
-            "@type": "SearchAction",
-            "target": {
-              "@type": "EntryPoint",
-              "urlTemplate": "https://jeju-live.com/lost"
-            },
-            "query-input": "required name=search_term_string"
-          }
+          "publisher": { "@id": "https://jeju-live.com/#organization" }
         },
         {
-          "@type": "TouristInformationCenter",
+          "@type": "Organization",
           "@id": "https://jeju-live.com/#organization",
           "name": "Jeju Live",
+          "alternateName": ["JejuLive", "济州实时", "제주라이브"],
           "url": "https://jeju-live.com/",
-          "logo": "https://jeju-live.com/img/og-image.png",
-          "description": "Online travel information platform providing real-time data for Jeju Island tourists including weather, flights, hiking trail status, and lost & found services.",
+          "logo": "https://jeju-live.com/img/icon-192.png",
+          "description": "Online travel information platform for Jeju Island visitors: live Hallasan CCTV, weather, flights, hiking trail status and lost & found help.",
           "areaServed": {
             "@type": "Place",
             "name": "Jeju Island",
-            "alternateName": ["済州島", "제주도", "Jeju-do"],
+            "alternateName": ["济州岛", "濟州島", "제주도", "Jeju-do"],
             "geo": {
               "@type": "GeoCoordinates",
               "latitude": "33.4996",
               "longitude": "126.5312"
             }
           },
-          "availableLanguage": ["English", "Chinese", "Korean"],
-          "serviceType": [
-            "Weather Forecast",
-            "Airport Flight Status",
-            "Lost and Found",
-            "Hiking Trail Status",
-            "Festival Information"
-          ]
-        },
-        {
-          "@type": "LocalBusiness",
-          "@id": "https://jeju-live.com/lost#business",
-          "name": "Jeju Live Lost & Found Service",
-          "url": "https://jeju-live.com/lost",
-          "description": "Professional lost and found retrieval service for foreign tourists in Jeju Island. We help find lost items in taxis, buses, airports, and tourist spots.",
-          "areaServed": "Jeju Island, South Korea",
-          "availableLanguage": ["English", "Chinese"],
           "contactPoint": {
             "@type": "ContactPoint",
             "contactType": "customer service",
-            "availableLanguage": ["English", "Chinese"]
+            "availableLanguage": ["English", "Chinese", "Korean"]
           }
+        },
+        {
+          "@type": "Service",
+          "@id": "https://jeju-live.com/lost#service",
+          "name": "Jeju Live Lost & Found Service",
+          "serviceType": "Lost property search and recovery",
+          "url": "https://jeju-live.com/lost",
+          "description": "Lost and found help for foreign tourists in Jeju Island: police LOST112 search, contacting taxi, bus, airline and venue operators, proxy pickup and delivery after you leave Korea.",
+          "areaServed": "Jeju Island, South Korea",
+          "availableChannel": {
+            "@type": "ServiceChannel",
+            "serviceUrl": "https://jeju-live.com/lost",
+            "availableLanguage": ["English", "Chinese"]
+          },
+          "provider": { "@id": "https://jeju-live.com/#organization" }
         }
       ]
     }
