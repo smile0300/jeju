@@ -4,13 +4,68 @@
     {
       "name": "vite",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000
     },
     {
       "name": "pages-functions",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["wrangler", "pages", "dev", "dist", "--port", "8788"],
+      "runtimeArgs": [
+        "wrangler",
+        "pages",
+        "dev",
+        "dist",
+        "--port",
+        "8788"
+      ],
+      "port": 8788
+    },
+    {
+      "name": "pages-functions-compat",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "wrangler",
+        "pages",
+        "dev",
+        "dist",
+        "--port",
+        "8788",
+        "--compatibility-date",
+        "2026-08-01"
+      ],
+      "port": 8788
+    },
+    {
+      "name": "task-triage-local",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "wrangler",
+        "dev",
+        "--config",
+        "workers/task-triage/wrangler.toml",
+        "--port",
+        "8787"
+      ],
+      "port": 8787
+    },
+    {
+      "name": "pages-match-test",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "wrangler",
+        "pages",
+        "dev",
+        "dist",
+        "--port",
+        "8788",
+        "--compatibility-date",
+        "2026-08-01",
+        "--binding",
+        "LOST_MATCH_API=http://127.0.0.1:8787"
+      ],
       "port": 8788
     }
   ]
