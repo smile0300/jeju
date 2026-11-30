@@ -101,6 +101,7 @@ async function main() {
     showWindow();
     page.on('dialog', async d => { log('대화상자', d.type(), d.message().slice(0, 80)); d.type() === 'alert' ? d.accept() : d.dismiss(); });
     if (LOGIN) {
+      await clearStaleSso(page);
       await page.goto(FORM_URL, { waitUntil: 'domcontentloaded' });
       log('전용 Chrome 창에서 경찰민원24에 로그인해 주세요 (15분까지 기다림)');
       for (let t = 0; t < 900; t += 5) {
@@ -121,7 +122,7 @@ async function main() {
       const opts = { api: API, ticket: f.ticket, queueRow };
       const res = await page.evaluate(async (src, form, o) => { (0, eval)(src); return await jejuFill(form, o); }, fillSrc, f.form, opts);
       if (res.loggedOut) {
-        log('로그아웃 상태'); notify('🔐 경찰민원24 로그인 필요', `등록대기 #${lostRow} 대기 중 — node tools/minwon24-auto.js --login`);
+        log('로그아웃 상태'); await clearStaleSso(page); notify('🔐 경찰민원24 로그인 필요', `등록대기 #${lostRow} 대기 중 — node tools/minwon24-auto.js --login`);
         break;
       }
       log('FILL', JSON.stringify(res));
@@ -197,6 +198,19 @@ async function main() {
     if (page && !LOGIN) await page.close().catch(() => {});
     browser.disconnect();
   }
+}
+
+// 로그아웃 상태인데 SSO(sso.anyid.go.kr) 세션 쿠키가 남아 있으면 '로그인'을 눌러도 로그인 화면 없이 메인으로 되돌아온다
+// (--restore-last-session 이 세션 쿠키를 계속 살려 둠 — 2026-11-29). 로그아웃 상태일 때만 지운다
+async function clearStaleSso(page) {
+  try {
+    const s = await page.createCDPSession();
+    const { cookies } = await s.send('Storage.getCookies');
+    const del = cookies.filter(c => c.domain === 'sso.anyid.go.kr' || (c.domain === 'minwon24.police.go.kr' && /^(JSESSIONID|SI|lastAnyid)/.test(c.name)));
+    for (const c of del) await s.send('Network.deleteCookies', { name: c.name, domain: c.domain, path: c.path });
+    await s.detach();
+    if (del.length) log(`SSO 쿠키 ${del.length}개 지움 — 로그인 화면이 다시 열림`);
+  } catch (e) { log('SSO 쿠키 정리 실패', e.message); }
 }
 
 // 전용 Chrome: 떠 있으면 거기에 붙고, 없으면 따로(분리) 띄워 둔다 — 이 스크립트가 끝나도 계속 떠 있어 로그인이 유지됨
