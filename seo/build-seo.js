@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { execFileSync } = require('child_process');
+const { TRAVEL_HUBS, buildTravelPages } = require('./travel-pages'); // 코스·축제 페이지
 
 const SITE = 'https://jeju-live.com';
 const ROOT = path.join(__dirname, '..');
@@ -152,7 +153,7 @@ ${cat[lang].ctas.map(([href, label], i) => `<a class="btn btn-${Math.min(i + 1, 
 
 // 다른 카테고리 허브로 가는 링크 (가이드끼리 서로 이어지도록)
 function otherHubsHtml(cat, lang) {
-    const others = CATEGORIES.filter(c => c !== cat);
+    const others = CATEGORIES.concat(TRAVEL_HUBS).filter(c => c.key !== cat.key);
     if (!others.length) return '';
     return `<section class="card list"><h2>${esc(UI[lang].moreGuides)}</h2>${others.map(c => `<a href="/${lang}/${c.key}/"><b>${esc(c[lang].hub)}</b><span>${esc(c[lang].hubDesc)}</span></a>`).join('')}</section>`;
 }
@@ -223,7 +224,7 @@ const langScript = lang => `<script>document.addEventListener('click',function(e
 const gaScript = `<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z9BZ11GZQ1"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-Z9BZ11GZQ1');gtag('set','allow_ad_personalization_signals',false);gtag('set','allow_google_signals',false);</script>`;
 
-function layout({ lang, title, desc, canonical, alternates, otherHref, jsonLd, body }) {
+function layout({ lang, title, desc, canonical, alternates, otherHref, jsonLd, body, extraCss = '' }) {
     const t = UI[lang];
     const alt = Object.entries(alternates).map(([l, href]) => `<link rel="alternate" hreflang="${HREFLANG[l]}" href="${href}">`).join('\n');
     return `<!doctype html>
@@ -248,7 +249,7 @@ ${alt}
 <link rel="icon" href="/img/icon-192.png">
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 ${gaScript}
-<style>${CSS}</style>
+<style>${CSS}${extraCss}</style>
 </head>
 <body>
 <header class="top"><div class="top-in"><a class="brand" href="/" data-lang-link>Jeju Live</a><a class="lang" href="${otherHref}" hreflang="${HREFLANG[lang === 'en' ? 'zh' : 'en']}">${t.other}</a></div></header>
@@ -395,7 +396,7 @@ const guideDate = (cat, g) => gitDate([`seo/${cat.key}-guides/${g._file}`]);
 const hubDate = (cat, guides) => gitDate(guides.map(g => `seo/${cat.key}-guides/${g._file}`).concat(cat.showcase ? ['seo/cases.json', 'seo/reviews.json'] : []));
 const lastmod = d => d ? `<lastmod>${d}</lastmod>` : '';
 
-function buildSitemap(groups) {
+function buildSitemap(groups, extra = []) {
     const routes = [''].concat(
         fs.readdirSync(DIST).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5))
             .filter(r => !SITEMAP_EXCLUDE.has(r) && !isNoindex(path.join(DIST, `${r}.html`))).sort()
@@ -413,6 +414,10 @@ function buildSitemap(groups) {
             const make = l => guideUrl(cat, l, g.slug);
             urls.push(`  <url><loc>${make(lang)}</loc>${lastmod(guideDate(cat, g))}<changefreq>monthly</changefreq><priority>0.8</priority>${altLinks(make)}</url>`);
         });
+    }));
+    // 코스·축제 페이지 (travel-pages.js가 넘겨준 항목)
+    extra.forEach(e => LANGS.forEach(lang => {
+        urls.push(`  <url><loc>${e.make(lang)}</loc>${lastmod(e.lastmod)}<changefreq>${e.freq}</changefreq><priority>${e.priority}</priority>${altLinks(e.make)}</url>`);
     }));
     return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
@@ -450,7 +455,9 @@ async function main() {
         });
     }));
 
-    fs.writeFileSync(path.join(DIST, 'sitemap.xml'), buildSitemap(groups));
+    const travel = await buildTravelPages({ esc, layout, UI, LANGS, HREFLANG, SITE, DIST, ROOT, otherHubsHtml, gitDate });
+
+    fs.writeFileSync(path.join(DIST, 'sitemap.xml'), buildSitemap(groups, travel));
     console.log(`Generated sitemap.xml (${groups.map(g => `${g.cat.key} ${g.guides.length}`).join(', ')} guides × ${LANGS.length} langs)`);
 }
 
