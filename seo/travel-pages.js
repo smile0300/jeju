@@ -184,6 +184,73 @@ const T = {
         festCtas: [['/festival', '按日期查询活动'], ['/trip', '查看旅行日期的天气和活动'], ['/course', '打开路线规划']],
         noEvents: '目前没有列出的活动，请查看下方实时列表。',
         festSource: '济州旅游官网 — 节庆活动（官方）'
+    },
+    // 번체(대만·홍콩): 간체를 글자만 바꾸지 않고 대만 표현으로 씀 — 計程車·景點·3天2夜·一日遊
+    // 금액은 원화만 (위안 환산은 대만 여행자에게 의미 없음)
+    'zh-tw': {
+        courseHub: '濟州自由行行程',
+        courseHubTitle: '濟州島自由行行程：2天1夜到6天5夜＋分區一日遊｜Jeju Live',
+        courseHubDesc: '濟州島2天到6天的推薦行程和各區域一日遊路線，依順序列出景點、營業時間、給司機看的韓文名稱，以及景點之間的計程車時間和車資。',
+        courseHubIntro: '每條路線都依順序列出景點、營業時間、門票和小提醒。景點之間的時間和車資依濟州計程車官方費率估算。',
+        multiDay: '多日行程', dayTrips: '分區一日遊', seasonal: '季節限定路線', themes: '主題一日遊',
+        region: { east: '東部', west: '西部', south: '南部（西歸浦 · 中文）', north: '濟州市區（北部）', mid: '中山間森林', rainy: '雨天' },
+        type: { spot: '景點', cafe: '咖啡廳', photo: '拍照點' },
+        pace: p => p <= 2 ? '輕鬆' : p === 3 ? '適中' : '緊湊',
+        who: { couple: '情侶', friends: '朋友', solo: '一個人', parents: '帶爸媽' },
+        month: m => `${m}月`,
+        hours: (a, b) => a === b ? `約${a}小時` : `約${a}~${b}小時`,
+        krw: n => `${n.toLocaleString('en-US')}韓元`,
+        fare: n => `約${n.toLocaleString('en-US')}韓元`,
+        stay: m => `建議停留${m}分鐘`,
+        walk: m => `步行約${m}分鐘`,
+        taxi: (a, b, f) => `計程車${a}~${b}分鐘 · 約${f.toLocaleString('en-US')}韓元`,
+        ferry: '搭船約15分鐘到牛島（約30分鐘一班）',
+        island: (a, b) => `環島巴士或電動腳踏車 ${a}~${b}分鐘`,
+        colon: '：',
+        fromHotel: '從濟州市區（濟州君悅酒店）出發',
+        backHotel: '回到濟州市區',
+        driver: '給司機看',
+        map: '地圖',
+        routeMap: '在 Google 地圖開啟這條路線',
+        sumStops: n => `依順序 ${n} 個地點`,
+        sumTime: s => `全天${s}（含交通）`,
+        sumTaxi: s => `當天計程車資：${s}（濟州市區來回）`,
+        sumTaxiTrip: s => `全程計程車資：${s}（每天從濟州市區來回）`,
+        sumFees: s => `門票：成人每人${s}`,
+        sumFree: '所有地點免門票',
+        sumPace: (p, who) => `步調：${p}${who ? ` · 適合${who}` : ''}`,
+        sumBest: ms => `最佳季節：${ms}`,
+        sumDays: n => `${n}天，每天只玩一個區域，不用來回繞島`,
+        dayLabel: n => `第${n}天`,
+        dayLine: (h, f) => `${h} · 計程車${f}`,
+        dayMore: '查看這天的營業時間、門票和小提醒 →',
+        stopsTitle: '依順序遊玩',
+        estimates: '交通時間依平日白天、以地圖座標估算，週末容易塞車請多留時間。車資依濟州中型計程車費率（2024年7月1日起）估算，不含深夜加成。營業時間已對照濟州觀光公社官網（Visit Jeju）確認，出發前請再查一次，天氣不好時尤其注意。',
+        updated: '最後更新',
+        inThis: '這個行程包含的一日路線',
+        sameLength: '其他行程',
+        nearby: '更多一日遊路線',
+        partOf: '包含這一天的多日行程',
+        ctaTitle: '用 Jeju Live 安排行程',
+        ctas: [['/course', '開啟行程規劃（天氣、用餐、計程車）'], ['/trip', '查看旅行日期的天氣'], ['/charter', '計程車資與共乘']],
+        h1Combo: (days, name) => `濟州島${days}自由行：${name}`,
+        titleCombo: (days, name) => `濟州島${days}自由行行程：${name}｜每日行程＋計程車時間車資｜Jeju Live`,
+        descCombo: (days, list) => `濟州島${days}行程：${list}。依順序列出景點、營業時間、給司機看的韓文名稱和計程車時間車資。`,
+        h1Block: t => t.includes('一日遊') ? `濟州${t}` : `濟州一日遊｜${t}`,
+        titleBlock: t => `${t.includes('一日遊') ? `濟州${t}` : `濟州一日遊｜${t}`}（營業時間、車資）｜Jeju Live`,
+        descBlock: (s, n) => `${s}。依順序 ${n} 個地點，附營業時間、門票、給司機看的韓文名稱和每段計程車時間。`,
+        festHub: '濟州節慶活動',
+        festHubTitle: m => `濟州島節慶活動與展覽：${m}正在舉辦和即將登場｜Jeju Live`,
+        festHubDesc: '旅行期間濟州有什麼活動：節慶、夜間活動、展覽和季節限定花季，附日期。資料來自濟州觀光官網，另有油菜花、繡球花、芒草、山茶花季節路線。',
+        festHubIntro: d => `濟州正在舉辦和即將登場的節慶、夜間活動和展覽，資料來自濟州觀光官網活動列表（${d}更新）。點選活動可查看官方頁面（簡體中文）的地點和詳情。`,
+        onNow: '正在舉辦', upcoming: m => `${m}登場`,
+        monthYear: ym => `${ym.slice(0, 4)}年${Number(ym.slice(5, 7))}月`,
+        period: (s, e) => s === e ? s : `${s} ~ ${e}`,
+        seasonsTitle: '濟州四季看點與路線',
+        seasonsLead: '濟州每個季節最具代表性的花和風景，每個都配好了一日遊路線。',
+        festCtas: [['/festival', '依日期查詢活動'], ['/trip', '查看旅行日期的天氣和活動'], ['/course', '開啟行程規劃']],
+        noEvents: '目前沒有列出的活動，請查看下方即時列表。',
+        festSource: '濟州觀光官網 — 節慶活動（官方，簡體中文）'
     }
 };
 
@@ -211,8 +278,42 @@ h3.grp:first-of-type{margin-top:0}
 
 // 다른 가이드의 "More Jeju guides"에도 노출되는 허브 정보
 const TRAVEL_HUBS = [
-    { key: 'course', en: { hub: T.en.courseHub, hubDesc: T.en.courseHubDesc }, zh: { hub: T.zh.courseHub, hubDesc: T.zh.courseHubDesc } },
-    { key: 'festival', en: { hub: T.en.festHub, hubDesc: T.en.festHubDesc }, zh: { hub: T.zh.festHub, hubDesc: T.zh.festHubDesc } }
+    { key: 'course', en: { hub: T.en.courseHub, hubDesc: T.en.courseHubDesc }, zh: { hub: T.zh.courseHub, hubDesc: T.zh.courseHubDesc }, 'zh-tw': { hub: T['zh-tw'].courseHub, hubDesc: T['zh-tw'].courseHubDesc } },
+    { key: 'festival', en: { hub: T.en.festHub, hubDesc: T.en.festHubDesc }, zh: { hub: T.zh.festHub, hubDesc: T.zh.festHubDesc }, 'zh-tw': { hub: T['zh-tw'].festHub, hubDesc: T['zh-tw'].festHubDesc } }
+];
+
+// 간체 → 번체(대만 어휘). opencc-js(devDependency)가 없으면 null → 번체 페이지를 건너뜀
+function loadTw() {
+    let OpenCC;
+    try { OpenCC = require('opencc-js'); } catch {
+        console.warn('[travel-pages] opencc-js 없음 — 번체(zh-tw) 페이지 생략 (npm install 필요)');
+        return null;
+    }
+    const conv = OpenCC.Converter({ from: 'cn', to: 'twp' });
+    return s => TW_FIX.reduce((t, [a, b]) => t.replace(a, b), conv(s));
+}
+// OpenCC가 못 잡는 대만 표현 (변환 뒤에 적용)
+const TW_FIX = [
+    [/(\d+)天(\d+)晚/g, '$1天$2夜'],
+    [/環島一週/g, '環島一周'],
+    // 지명: 咸(성씨·지명)을 鹹(짠맛)으로, 里(마을)를 裡(안쪽)로 잘못 바꾸는 것 되돌림
+    [/鹹德/g, '咸德'],
+    [/(月汀|終達|加時|休愛)裡/g, '$1里'],
+    [/巖/g, '岩'],
+    [/手衝/g, '手沖'],
+    [/溼地/g, '濕地'],
+    [/喂胡蘿蔔/g, '餵胡蘿蔔'],
+    // 대만 표현
+    [/打車/g, '搭計程車'],
+    [/公交/g, '公車'],
+    [/坐(船|環島巴士|傳統木筏)/g, '搭$1'],
+    [/酒店/g, '飯店'],
+    [/掃貨/g, '購物'],
+    [/特種兵/g, '一日衝刺'],
+    [/拍照很出片/g, '拍起來很好看'],
+    [/出片/g, '好拍'],
+    [/咖啡館/g, '咖啡廳'],
+    [/（約¥\d+）/g, ''] // 위안 환산은 대만 페이지에서 뺌
 ];
 
 const slugOf = (map, key) => {
@@ -222,15 +323,18 @@ const slugOf = (map, key) => {
 };
 
 async function buildTravelPages(ctx) {
-    const { esc, layout, UI, LANGS, SITE, DIST, ROOT, otherHubsHtml, gitDate } = ctx;
+    const { esc, layout, UI, SITE, DIST, ROOT, otherHubsHtml, gitDate } = ctx;
+    const tw = loadTw();
+    const LANGS = tw ? ['en', 'zh', 'zh-tw'] : ['en', 'zh'];
+    const isZh = lang => lang !== 'en';
     const C = await import(pathToFileURL(path.join(ROOT, 'src/data/courses.js')).href);
     const X = await import(pathToFileURL(path.join(ROOT, 'src/data/taxi.js')).href);
     const { BLOCKS, COMBOS, COMPANION_FIT, FEES, STOP_POS } = C;
 
     const courseUrl = (lang, slug = '') => `${SITE}/${lang}/course/${slug}`;
     const courseDate = gitDate(['src/data/courses.js', 'src/data/taxi.js']);
-    const pickL = (o, lang) => o[lang] ?? o.en;
-    const other = lang => (lang === 'en' ? 'zh' : 'en');
+    // 데이터(courses.js 등)에는 번체가 없으므로 간체를 변환해서 씀
+    const pickL = (o, lang) => lang === 'zh-tw' ? tw(o.zh ?? o.en) : (o[lang] ?? o.en);
     const write = (rel, html) => {
         const file = path.join(DIST, rel);
         fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -302,8 +406,8 @@ ${ctas.map(([href, label], i) => `<a class="btn btn-${Math.min(i + 1, 3)}" href=
     const blockSlug = k => slugOf(BLOCK_SLUGS, k);
     const comboSlug = c => slugOf(COMBO_SLUGS, c.id);
     const blockLink = (k, lang, withSummary = true) => `<a href="/${lang}/course/${blockSlug(k)}"><b>${esc(pickL(BLOCKS[k].title, lang))}</b>${withSummary ? `<span>${esc(pickL(BLOCKS[k].summary, lang))}</span>` : ''}</a>`;
-    const comboName = (c, lang) => lang === 'zh'
-        ? { days: c.title.zh.split('：')[0], name: c.title.zh.split('：').slice(1).join('：') }
+    const comboName = (c, lang) => isZh(lang)
+        ? { days: pickL(c.title, lang).split('：')[0], name: pickL(c.title, lang).split('：').slice(1).join('：') }
         : { days: c.days.length, name: c.title.en.split(': ').slice(1).join(': ') };
     const comboH1 = (c, lang) => { const n = comboName(c, lang); return T[lang].h1Combo(n.days, n.name); };
     const comboLink = (c, lang) => `<a href="/${lang}/course/${comboSlug(c)}"><b>${esc(comboH1(c, lang))}</b><span>${esc(c.days.map(k => pickL(BLOCKS[k].title, lang).split(/[:：]/)[0]).join(' → '))}</span></a>`;
@@ -311,11 +415,11 @@ ${ctas.map(([href, label], i) => `<a class="btn btn-${Math.min(i + 1, 3)}" href=
         const pts = block.stops.map(posOf).filter(Boolean).slice(0, 10).map(p => p.join(','));
         return pts.length > 1 ? `https://www.google.com/maps/dir/${pts.join('/')}` : null;
     };
-    const bestMonths = (block, lang) => block.months ? block.months.map(T[lang].month).join(lang === 'zh' ? '、' : ', ') : null;
+    const bestMonths = (block, lang) => block.months ? block.months.map(T[lang].month).join(isZh(lang) ? '、' : ', ') : null;
 
     function summaryList(block, st, lang) {
         const t = T[lang];
-        const who = (COMPANION_FIT[blockKeys.find(k => BLOCKS[k] === block)] || []).map(w => t.who[w]).join(lang === 'zh' ? '、' : ', ');
+        const who = (COMPANION_FIT[blockKeys.find(k => BLOCKS[k] === block)] || []).map(w => t.who[w]).join(isZh(lang) ? '、' : ', ');
         return [
             t.sumStops(block.stops.length),
             t.sumTime(hoursText(st, lang)),
@@ -387,7 +491,6 @@ ${notes(lang)}`;
         return page({
             lang, title: t.titleBlock(title), desc, canonical,
             alternates: alternatesOf(l => courseUrl(l, slug)),
-            otherHref: `/${other(lang)}/course/${slug}`,
             jsonLd: { '@context': 'https://schema.org', '@graph': [tripLd(t.h1Block(title), desc, lang, canonical, [b]), breadcrumbLd(lang, t.courseHub, courseUrl(lang), t.h1Block(title), canonical)] },
             body
         });
@@ -400,7 +503,7 @@ ${notes(lang)}`;
         const n = comboName(c, lang);
         const h1 = t.h1Combo(n.days, n.name);
         const dayTitles = c.days.map(k => pickL(BLOCKS[k].title, lang).split(/[:：]/)[0]);
-        const desc = t.descCombo(n.days, dayTitles.join(lang === 'zh' ? ' → ' : ', '));
+        const desc = t.descCombo(n.days, dayTitles.join(isZh(lang) ? ' → ' : ', '));
         const stats = c.days.map(k => dayStats(BLOCKS[k]));
         const totalFare = stats.reduce((s, x) => s + x.fare, 0);
         const totalFees = stats.reduce((s, x) => s + x.fees, 0);
@@ -427,7 +530,6 @@ ${notes(lang)}`;
         return page({
             lang, title: t.titleCombo(n.days, n.name), desc, canonical,
             alternates: alternatesOf(l => courseUrl(l, slug)),
-            otherHref: `/${other(lang)}/course/${slug}`,
             jsonLd: { '@context': 'https://schema.org', '@graph': [tripLd(h1, desc, lang, canonical, c.days.map(k => BLOCKS[k])), breadcrumbLd(lang, t.courseHub, courseUrl(lang), h1, canonical)] },
             body
         });
@@ -459,7 +561,6 @@ ${otherHubsHtml({ key: 'course' }, lang)}`;
         return page({
             lang, title: t.courseHubTitle, desc: t.courseHubDesc, canonical,
             alternates: alternatesOf(l => courseUrl(l)),
-            otherHref: `/${other(lang)}/course/`,
             jsonLd: {
                 '@context': 'https://schema.org',
                 '@graph': [
@@ -509,11 +610,15 @@ ${otherHubsHtml({ key: 'course' }, lang)}`;
         return true;
     }).sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
 
-    const evTitle = (it, lang) => lang === 'zh' ? (TR_ZH[it.title] || it.title_zh || null) : (TR_EN[it.title] || null);
+    const evTitle = (it, lang) => {
+        if (lang === 'en') return TR_EN[it.title] || null;
+        const zh = TR_ZH[it.title] || it.title_zh || null;
+        return zh && lang === 'zh-tw' ? tw(zh) : zh;
+    };
     // 원본 link에는 menuId=undefined 같은 찌꺼기가 붙어 있어 contentsid로 다시 만든다
     const evLink = (it, lang) => it.contentsid
-        ? `https://www.visitjeju.net/${lang === 'zh' ? 'cn' : 'en'}/festival/view?contentsid=${encodeURIComponent(it.contentsid)}`
-        : (lang === 'zh' ? it.link_zh : it.link) || it.link;
+        ? `https://www.visitjeju.net/${isZh(lang) ? 'cn' : 'en'}/festival/view?contentsid=${encodeURIComponent(it.contentsid)}`
+        : (isZh(lang) ? it.link_zh : it.link) || it.link;
 
     function renderFestHub(lang) {
         const t = T[lang];
@@ -537,7 +642,7 @@ ${otherHubsHtml({ key: 'course' }, lang)}`;
 ${ctaHtml(lang, t.ctaTitle, t.festCtas)}
 <section class="card list"><h2>${esc(t.seasonsTitle)}</h2><p class="lead">${esc(t.seasonsLead)}</p>${seasons}</section>
 ${otherHubsHtml({ key: 'festival' }, lang)}
-<section class="src"><ul><li><a href="https://www.visitjeju.net/${lang === 'zh' ? 'cn' : 'en'}/festival/list" rel="nofollow noopener" target="_blank">${esc(t.festSource)}</a></li></ul></section>`;
+<section class="src"><ul><li><a href="https://www.visitjeju.net/${isZh(lang) ? 'cn' : 'en'}/festival/list" rel="nofollow noopener" target="_blank">${esc(t.festSource)}</a></li></ul></section>`;
         const eventLd = list.map(({ it, name }) => ({
             '@type': 'Event',
             name, startDate: it.start, endDate: it.end,
@@ -551,7 +656,6 @@ ${otherHubsHtml({ key: 'festival' }, lang)}
             html: page({
                 lang, title: t.festHubTitle(range), desc: t.festHubDesc, canonical,
                 alternates: alternatesOf(l => `${SITE}/${l}/festival/`),
-                otherHref: `/${other(lang)}/festival/`,
                 jsonLd: { '@context': 'https://schema.org', '@graph': [{ '@type': 'CollectionPage', name: t.festHubTitle(range), description: t.festHubDesc, inLanguage: ctx.HREFLANG[lang], url: canonical }, ...eventLd, breadcrumbLd(lang, t.festHub, canonical)] },
                 body
             }),
@@ -570,10 +674,10 @@ ${otherHubsHtml({ key: 'festival' }, lang)}
         write(`${lang}/festival/index.html`, fest.html);
         console.log(`Generated /${lang}/course/ (${COMBOS.length} itineraries + ${blockKeys.length} day routes), /${lang}/festival/ (${fest.count} events)`);
     });
-    sitemap.push({ make: l => courseUrl(l), lastmod: courseDate, freq: 'weekly', priority: '0.85' });
-    COMBOS.forEach(c => sitemap.push({ make: l => courseUrl(l, comboSlug(c)), lastmod: courseDate, freq: 'monthly', priority: '0.8' }));
-    blockKeys.forEach(k => sitemap.push({ make: l => courseUrl(l, blockSlug(k)), lastmod: courseDate, freq: 'monthly', priority: '0.75' }));
-    sitemap.push({ make: l => `${SITE}/${l}/festival/`, lastmod: festDate, freq: 'weekly', priority: '0.85' });
+    sitemap.push({ langs: LANGS, make: l => courseUrl(l), lastmod: courseDate, freq: 'weekly', priority: '0.85' });
+    COMBOS.forEach(c => sitemap.push({ langs: LANGS, make: l => courseUrl(l, comboSlug(c)), lastmod: courseDate, freq: 'monthly', priority: '0.8' }));
+    blockKeys.forEach(k => sitemap.push({ langs: LANGS, make: l => courseUrl(l, blockSlug(k)), lastmod: courseDate, freq: 'monthly', priority: '0.75' }));
+    sitemap.push({ langs: LANGS, make: l => `${SITE}/${l}/festival/`, lastmod: festDate, freq: 'weekly', priority: '0.85' });
     return sitemap;
 }
 

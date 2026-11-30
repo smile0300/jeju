@@ -15,8 +15,12 @@ const { TRAVEL_HUBS, buildTravelPages } = require('./travel-pages'); // 코스·
 const SITE = 'https://jeju-live.com';
 const ROOT = path.join(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
-const LANGS = ['en', 'zh'];
-const HREFLANG = { en: 'en', zh: 'zh-CN' };
+const LANGS = ['en', 'zh']; // 분실물·차량 가이드 언어 (코스·축제는 travel-pages.js가 zh-tw까지 만듦)
+// zh = 간체(중국·싱가포르·말레이시아), zh-tw = 번체(대만·홍콩) — 지역이 아니라 문자 체계로 묶어야 싱가포르까지 잡힘
+const HREFLANG = { en: 'en', zh: 'zh-Hans', 'zh-tw': 'zh-Hant' };
+const OG_LOCALE = { en: 'en_US', zh: 'zh_CN', 'zh-tw': 'zh_TW' };
+const LANG_NAME = { en: 'English', zh: '简体中文', 'zh-tw': '繁體中文' };
+const SPA_LANG = { en: 'en', zh: 'zh', 'zh-tw': 'zh' }; // SPA는 번체가 없어 간체로 연다
 
 const UI = {
     en: {
@@ -52,6 +56,12 @@ const UI = {
         month: m => `${m.slice(0, 4)}年${Number(m.slice(5, 7))}月`,
         moreGuides: '更多济州指南',
         footer: '面向游客的济州实时旅行信息'
+    },
+    // 번체는 코스·축제 페이지만 있음 (분실물·차량 가이드는 아직 en·zh)
+    'zh-tw': {
+        home: '首頁',
+        moreGuides: '更多濟州指南',
+        footer: '給旅客的濟州即時旅遊資訊'
     }
 };
 
@@ -153,7 +163,7 @@ ${cat[lang].ctas.map(([href, label], i) => `<a class="btn btn-${Math.min(i + 1, 
 
 // 다른 카테고리 허브로 가는 링크 (가이드끼리 서로 이어지도록)
 function otherHubsHtml(cat, lang) {
-    const others = CATEGORIES.concat(TRAVEL_HUBS).filter(c => c.key !== cat.key);
+    const others = CATEGORIES.concat(TRAVEL_HUBS).filter(c => c.key !== cat.key && c[lang]);
     if (!others.length) return '';
     return `<section class="card list"><h2>${esc(UI[lang].moreGuides)}</h2>${others.map(c => `<a href="/${lang}/${c.key}/"><b>${esc(c[lang].hub)}</b><span>${esc(c[lang].hubDesc)}</span></a>`).join('')}</section>`;
 }
@@ -167,6 +177,7 @@ a{color:var(--accent)}
 .top-in,.wrap{max-width:720px;margin:0 auto;padding:0 16px}
 .top-in{display:flex;align-items:center;justify-content:space-between;height:56px}
 .brand{font-weight:800;color:var(--text);text-decoration:none;font-size:18px}
+.langs{display:flex;gap:6px}
 .lang{font-size:14px;color:var(--text-2);text-decoration:none;padding:6px 12px;background:var(--fill);border-radius:999px}
 .crumb{font-size:13px;color:var(--text-3);margin:16px 0 0}
 .crumb a{color:var(--text-3);text-decoration:none}
@@ -219,12 +230,16 @@ footer a{color:var(--text-3)}
 `;
 
 // CTA 클릭 시 SPA 언어를 가이드 언어에 맞춤 (SPA 기본값은 zh)
-const langScript = lang => `<script>document.addEventListener('click',function(e){var a=e.target.closest('[data-lang-link]');if(a){try{localStorage.setItem('jeju_lang','${lang}')}catch(_){}}});</script>`;
+const langScript = lang => `<script>document.addEventListener('click',function(e){var a=e.target.closest('[data-lang-link]');if(a){try{localStorage.setItem('jeju_lang','${SPA_LANG[lang]}')}catch(_){}}});</script>`;
 
 const gaScript = `<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z9BZ11GZQ1"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-Z9BZ11GZQ1');gtag('set','allow_ad_personalization_signals',false);gtag('set','allow_google_signals',false);</script>`;
 
-function layout({ lang, title, desc, canonical, alternates, otherHref, jsonLd, body, extraCss = '' }) {
+// 상단 언어 전환: 이 페이지의 다른 언어판 링크 (분실물 가이드는 en·zh, 코스·축제는 en·zh·zh-tw)
+const langLinks = (lang, alternates) => Object.keys(alternates).filter(l => l !== lang)
+    .map(l => `<a class="lang" href="${alternates[l].replace(SITE, '')}" hreflang="${HREFLANG[l]}" lang="${HREFLANG[l]}">${LANG_NAME[l]}</a>`).join('');
+
+function layout({ lang, title, desc, canonical, alternates, jsonLd, body, extraCss = '' }) {
     const t = UI[lang];
     const alt = Object.entries(alternates).map(([l, href]) => `<link rel="alternate" hreflang="${HREFLANG[l]}" href="${href}">`).join('\n');
     return `<!doctype html>
@@ -244,7 +259,7 @@ ${alt}
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:image" content="${SITE}/img/icon-512.png">
-<meta property="og:locale" content="${lang === 'zh' ? 'zh_CN' : 'en_US'}">
+<meta property="og:locale" content="${OG_LOCALE[lang]}">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/img/icon-192.png">
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
@@ -252,7 +267,7 @@ ${gaScript}
 <style>${CSS}${extraCss}</style>
 </head>
 <body>
-<header class="top"><div class="top-in"><a class="brand" href="/" data-lang-link>Jeju Live</a><a class="lang" href="${otherHref}" hreflang="${HREFLANG[lang === 'en' ? 'zh' : 'en']}">${t.other}</a></div></header>
+<header class="top"><div class="top-in"><a class="brand" href="/" data-lang-link>Jeju Live</a><nav class="langs">${langLinks(lang, alternates)}</nav></div></header>
 <main class="wrap">
 ${body}
 </main>
@@ -406,7 +421,7 @@ function buildSitemap(groups, extra = []) {
         const d = ROUTE_SOURCES[r] ? gitDate(ROUTE_SOURCES[r]) : null;
         return `  <url><loc>${SITE}/${r}</loc>${lastmod(d)}<changefreq>${freq}</changefreq><priority>${priority}</priority></url>`;
     });
-    const altLinks = make => LANGS.map(l => `<xhtml:link rel="alternate" hreflang="${HREFLANG[l]}" href="${make(l)}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${make('en')}"/>`;
+    const altLinks = (make, langs = LANGS) => langs.map(l => `<xhtml:link rel="alternate" hreflang="${HREFLANG[l]}" href="${make(l)}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${make('en')}"/>`;
     groups.forEach(({ cat, guides }) => LANGS.forEach(lang => {
         const hub = l => hubUrl(cat, l);
         urls.push(`  <url><loc>${hub(lang)}</loc>${lastmod(hubDate(cat, guides))}<changefreq>weekly</changefreq><priority>0.8</priority>${altLinks(hub)}</url>`);
@@ -416,8 +431,8 @@ function buildSitemap(groups, extra = []) {
         });
     }));
     // 코스·축제 페이지 (travel-pages.js가 넘겨준 항목)
-    extra.forEach(e => LANGS.forEach(lang => {
-        urls.push(`  <url><loc>${e.make(lang)}</loc>${lastmod(e.lastmod)}<changefreq>${e.freq}</changefreq><priority>${e.priority}</priority>${altLinks(e.make)}</url>`);
+    extra.forEach(e => e.langs.forEach(lang => {
+        urls.push(`  <url><loc>${e.make(lang)}</loc>${lastmod(e.lastmod)}<changefreq>${e.freq}</changefreq><priority>${e.priority}</priority>${altLinks(e.make, e.langs)}</url>`);
     }));
     return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
