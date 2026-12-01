@@ -61,6 +61,7 @@ state.step = firstUnanswered(0);
 // 지금 물을 수 있는 질문인가 (당일치기면 비행기 시각은 묻지 않는다)
 function isActive(s) { return !s.when || s.when(); }
 function activeSteps() { return STEPS.filter(isActive); }
+function noAnswers() { return activeSteps().every(s => state.answers[s.id] === undefined); }
 
 function firstUnanswered(from) {
     const open = (i) => isActive(STEPS[i]) && state.answers[STEPS[i].id] === undefined;
@@ -145,7 +146,8 @@ function answerText(step) {
 function summaryHtml() {
     const chips = STEPS.map((s, i) => (!isActive(s) || state.answers[s.id] === undefined ? '' :
         `<button type="button" class="wiz-sum-chip${!state.done && i === state.step ? ' editing' : ''}" data-wiz-edit="${i}">${escapeHtml(answerText(s))}<i class="ph-bold ph-pencil-simple"></i></button>`)).join('');
-    if (!chips) return '';
+    // 모두 건너뛰었으면 답 칩이 없으니 질문으로 돌아가는 버튼만
+    if (!chips) return state.done ? `<div class="wiz-sum"><button type="button" class="wiz-reset" data-wiz-reset><i class="ph-bold ph-list-checks"></i> ${tr('wiz.start_q')}</button></div>` : '';
     return `<div class="wiz-sum">${chips}${state.done ? `<button type="button" class="wiz-reset" data-wiz-reset><i class="ph-bold ph-arrow-counter-clockwise"></i> ${tr('wiz.restart')}</button>` : ''}</div>`;
 }
 
@@ -192,7 +194,8 @@ function finish() {
 // ── 결과 ──
 function blockCardHtml(key) {
     const b = BLOCKS[key];
-    const good = isGoodMatch(key, prefs()) ? `<span class="pl-tag pl-tag-match">${tr('course.match')}</span>` : '';
+    // 답이 하나도 없으면 모든 코스가 '잘 맞음'이 되므로 표시하지 않는다
+    const good = !noAnswers() && isGoodMatch(key, prefs()) ? `<span class="pl-tag pl-tag-match">${tr('course.match')}</span>` : '';
     return `<button type="button" class="pl-course-card" data-open="block:${key}">
         ${coverHtml(key)}
         <span class="pl-course-tags"><span class="pl-tag">${blockLabel(b)}</span>${busBadgeHtml(b, hotelKey())}${nowBadge(b)}${good}</span>
@@ -219,14 +222,27 @@ function resultsHtml() {
     // 여러 날: 첫날·마지막 날이 이동만 하는 날이면 그만큼 코스 수를 줄여 고른다
     const n = days() === 1 ? 1 : courseDays();
     const noTime = days() > 1 && n === 0;
-    const cards = days() === 1 || noTime
-        ? rankBlocks(prefs()).slice(0, 6).map(blockCardHtml)
+    const ranked = rankBlocks(prefs());
+    // 하나도 답하지 않고 건너뛰었으면 고를 기준이 없으니 코스 전부
+    if (noAnswers()) {
+        return `<h4 class="pl-list-head">${tr('course.all_title', { n: ranked.length })}</h4>
+        <div class="pl-course-list">${ranked.map(blockCardHtml).join('')}</div>`;
+    }
+    const single = days() === 1 || noTime;
+    const cards = single
+        ? ranked.slice(0, 6).map(blockCardHtml)
         : buildPlans(n, prefs(), PLAN_COUNT).map(planDays).map(planCardHtml);
+    // 추천에 안 든 코스도 볼 수 있게 (여러 날이면 하루 코스 전부)
+    const rest = single ? ranked.slice(6) : ranked;
+    const more = !rest.length ? '' : state.showAll
+        ? `<h4 class="pl-list-head">${tr(single ? 'course.other_title' : 'course.all_day_title', { n: rest.length })}</h4><div class="pl-course-list">${rest.map(blockCardHtml).join('')}</div>`
+        : `<button type="button" class="pl-link pl-center" data-show-all><i class="ph-bold ph-caret-down"></i> ${tr(single ? 'course.show_all' : 'course.show_all_day', { n: rest.length })}</button>`;
     const charter = state.answers.move === 'charter'
         ? `<button type="button" class="res-submit-btn wiz-charter" data-charter=""><i class="ph-duotone ph-van"></i> <span>${tr('course.charter_cta')}</span></button>` : '';
     return `<h4 class="pl-list-head">${tr('course.result')}</h4>
         ${noTime ? `<p class="pl-frame-note"><i class="ph-duotone ph-airplane-tilt"></i> ${tr('course.no_time')}</p>` : ''}
         <div class="pl-course-list">${cards.length ? cards.join('') : `<p class="pl-muted">${tr('course.empty')}</p>`}</div>
+        ${more}
         ${charter}`;
 }
 
@@ -373,9 +389,10 @@ function render() {
                 scrollToQuestion();
                 return;
             }
+            if (e.target.closest('[data-show-all]')) { state.showAll = true; render(); return; }
             if (e.target.closest('[data-wiz-skip]')) { finish(); render(); scrollToQuestion(); return; }
             if (e.target.closest('[data-wiz-reset]')) {
-                state.answers = {}; state.done = false; state.step = 0; state.pendingConcepts = null;
+                state.answers = {}; state.done = false; state.step = 0; state.pendingConcepts = null; state.showAll = false;
                 saveWiz(); render(); window.scrollTo(0, 0); return;
             }
             const pBtn = e.target.closest('[data-course-party]');
