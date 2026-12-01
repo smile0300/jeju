@@ -51,11 +51,11 @@ const OPEN_STATUS = ['정상운영'];
 
 // 한라산 실시간 HLS CCTV 5종 (hallacctv.kr — CORS 허용됨)
 const HALLA_CCTVS = [
-    { key: 'baengnokdam', ko: '백록담', zh: '白鹿潭(山顶)', url: 'https://hallacctv.kr/live/cctv01.stream_360p/playlist.m3u8' },
-    { key: 'witseoreum', ko: '윗세오름', zh: '威势岳', url: 'https://hallacctv.kr/live/cctv03.stream_360p/playlist.m3u8' },
-    { key: '1100doro', ko: '1100고지', zh: '1100高地', url: 'https://hallacctv.kr/live/cctv05.stream_360p/playlist.m3u8' },
-    { key: 'eoseungsaengak', ko: '어승생악', zh: '御乘生岳', url: 'https://hallacctv.kr/live/cctv04.stream_360p/playlist.m3u8' },
-    { key: 'wanggwalleung', ko: '왕관릉', zh: '王冠陵', url: 'https://hallacctv.kr/live/cctv02.stream_360p/playlist.m3u8' },
+    { key: 'baengnokdam', ko: '백록담', zh: '白鹿潭(山顶)', url: 'https://hallacctv.kr/media/api/v1/hls/vurix/194434/100001/0/0' },
+    { key: 'witseoreum', ko: '윗세오름', zh: '威势岳', url: 'https://hallacctv.kr/media/api/v1/hls/vurix/194434/100003/0/0' },
+    { key: '1100doro', ko: '1100고지', zh: '1100高地', url: 'https://hallacctv.kr/media/api/v1/hls/vurix/194434/100005/0/0' },
+    { key: 'eoseungsaengak', ko: '어승생악', zh: '御乘生岳', url: 'https://hallacctv.kr/media/api/v1/hls/vurix/194434/100004/0/0' },
+    { key: 'wanggwalleung', ko: '왕관릉', zh: '王冠陵', url: 'https://hallacctv.kr/media/api/v1/hls/vurix/194434/100002/0/0' },
 ];
 let selectedCamKey = 'baengnokdam';
 const cctvSnapshotCache = {}; // { [camKey]: { dataUrl, time } }

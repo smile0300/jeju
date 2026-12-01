@@ -47,6 +47,9 @@
             </div>
 
             <div id="hallasan-cctv-container">
+                <!-- 카메라 이름 고정 텍스트: 카드는 JS로만 그려져 빙·네이버 크롤러에 안 보이므로 HTML에 둔다.
+                     기본 문구는 크롤러용 3언어 혼합, i18n이 로드되면 현재 언어 문구로 바뀐다 -->
+                <p class="cctv-caption" data-i18n="hallasan.cctv.caption">Hallasan Live CCTV · 汉拿山实时监控 · 漢拏山即時影像 — Baengnokdam 白鹿潭 · Wanggwalleung 王冠陵 · Witseoreum 威势岳 · Eoseungsaengak 御乘生岳 · 1100 Highland 1100高地</p>
                 <div class="cctv-grid" id="hallasan-cctv-grid">
                     <!-- CCTV 카드가 이곳에 동적으로 주입됩니다. -->
                 </div>
