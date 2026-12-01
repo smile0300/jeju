@@ -480,3 +480,10 @@
 - 원인: `/oidc/auth` → sso.anyid.go.kr 가 남아 있던 세션 쿠키(JSESSIONID 등) 때문에 로그인 화면 없이 바로 `/oidc/redirect` → main.do 로 되돌림. --restore-last-session 이 세션 쿠키를 계속 살려 둠.
 - 조치: sso.anyid.go.kr 쿠키 전부 + minwon24 JSESSIONID·SI·lastAnyid* 삭제 → loginAnyId.do 정상 표시.
 - 재발 방지: tools/minwon24-auto.js `clearStaleSso()` — --login 시작 때와 '로그아웃 상태' 감지 때 자동으로 지움.
+
+## 2026-12-01 중국어 번체(대만) 표시 모드
+- 방식: 언어 코드는 'zh' 그대로(모듈별 사전·시트 데이터 재사용), 화면에 그려진 중국어를 번체로 바꿔 보여 줌 — `src/js/core/zh-hant.js` (MutationObserver, 입력칸 값·script·[data-no-hant] 제외, alert/confirm/prompt 포함).
+- 켜지는 조건: 기기 언어 zh-TW/HK/MO/Hant, 링크 `?lang=tw`, 언어 메뉴 '繁'. 저장 키 `jeju_zh_script`(hant/hans). 봇은 간체 그대로(색인 유지). html lang = zh-TW.
+- 사전: `tools/build-hant.mjs` → `src/js/core/hant-dict.js` (OpenCC cn→twp 중 상용 글자 + 사이트에 나오는 단어만, gzip 17KB). 번체 모드일 때만 별도 청크로 받음. `npm run build` 가 먼저 다시 생성(opencc-js 없으면 저장소 파일 사용).
+  - 주의: 사전 값이 확장 한자(서로게이트)면 글자쌍이 어긋남 → BMP 한 글자만. 대만어 치환 중 信號→訊號(微信號 망가짐)·文件·項目·代碼 등 IT 용어는 TW_BLOCK 으로 제외. 손 사전 MANUAL(公車·計程車·捷運·飯店·行動電源 등).
+- 남은 과제: 연락·결제가 위챗 전용 — 대만 고객용 LINE 연락 채널·카드 결제 필요. LINE Pay 친구 송금은 대만 계정끼리만(iPASS MONEY), WhatsApp Pay 는 인도·브라질만이라 둘 다 돈 받기 불가.

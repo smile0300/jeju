@@ -2,6 +2,8 @@
  * i18n.js - 다국어 지원 모듈 (한국어 / 중국어 / 영어)
  */
 
+import { isHant, setHantPref, hantPrefOrDevice, enableHant } from './zh-hant.js';
+
 const TRANSLATIONS = {
     zh: {
         // ── 날씨 ──
@@ -2255,7 +2257,23 @@ function detectLang() {
     }
     return langs[0] ? 'en' : 'zh'; // 그 밖의 외국어 사용자는 영어가 가장 가깝다
 }
+// 공유 링크로 언어 지정: ?lang=tw (번체) · zh · ko · en — 대만 커뮤니티에 올리는 링크용
+(function applyLangParam() {
+    try {
+        const q = new URLSearchParams(location.search).get('lang');
+        if (!q) return;
+        const v = q.toLowerCase();
+        if (/^(tw|zh-tw|zh-hk|hk|zh-hant|hant)$/.test(v)) { localStorage.setItem('jeju_lang', 'zh'); setHantPref(true); }
+        else if (/^(zh|cn|zh-cn|zh-hans)$/.test(v)) { localStorage.setItem('jeju_lang', 'zh'); setHantPref(false); }
+        else if (v === 'ko' || v === 'en') localStorage.setItem('jeju_lang', v);
+    } catch (e) { /* 저장 못 하면 기기 언어대로 */ }
+})();
 let currentLang = localStorage.getItem('jeju_lang') || detectLang();
+// 번체 모드: 중국어일 때만 (기기 언어가 zh-TW·HK·MO 이거나 '繁'을 고른 사람). 봇은 간체 그대로
+let zhHant = currentLang === 'zh' && !/bot|spider|crawl|slurp/i.test(navigator.userAgent) && hantPrefOrDevice();
+if (zhHant) enableHant().catch(() => {});
+/** 화면 표시용 언어 값 — 'tw' 는 번체 모드의 중국어 */
+const htmlLang = () => (currentLang === 'zh' ? (zhHant ? 'zh-TW' : 'zh-CN') : currentLang);
 
 /**
  * 번역 키에 해당하는 텍스트 반환
@@ -2288,15 +2306,24 @@ export function getLang() {
 }
 
 export function setLanguage(lang) {
+    // 'tw' = 중국어 번체 모드, 'zh' = 간체 (번체에서 간체로 돌아갈 때는 이미 바뀐 화면을 되돌릴 수 없어 새로 고침)
+    if (lang === 'tw' || lang === 'zh') {
+        const wantHant = lang === 'tw';
+        setHantPref(wantHant);
+        if (zhHant && !wantHant) { localStorage.setItem('jeju_lang', 'zh'); location.reload(); return; }
+        zhHant = wantHant;
+        if (wantHant) enableHant().catch(() => {});
+        lang = 'zh';
+    }
     if (!TRANSLATIONS[lang]) return;
+    if (zhHant && lang !== 'zh') { localStorage.setItem('jeju_lang', lang); location.reload(); return; }
     currentLang = lang;
     localStorage.setItem('jeju_lang', lang);
     applyTranslations();
     updateLangSelector();
 
     // SEO: html[lang] 속성을 선택된 언어에 맞게 업데이트
-    const langMap = { zh: 'zh-CN', ko: 'ko', en: 'en' };
-    document.documentElement.lang = langMap[lang] || 'en';
+    document.documentElement.lang = htmlLang();
 
     // 동적으로 생성되는 다국어 영역들을 재렌더링
     try {
@@ -2400,7 +2427,8 @@ export function applyTranslations() {
  */
 function updateLangSelector() {
     document.querySelectorAll('.lang-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.lang === currentLang);
+        const sel = currentLang === 'zh' && zhHant ? 'tw' : currentLang;
+        btn.classList.toggle('active', btn.dataset.lang === sel);
     });
     document.querySelectorAll('.lang-selector.show').forEach(el => el.classList.remove('show'));
 }
@@ -2417,6 +2445,7 @@ function injectAppBarLangSelectors() {
                 </button>
                 <div class="lang-dropdown">
                     <button type="button" class="lang-btn" data-lang="zh" onclick="setLanguage('zh')">CN</button>
+                    <button type="button" class="lang-btn" data-lang="tw" onclick="setLanguage('tw')">繁</button>
                     <button type="button" class="lang-btn" data-lang="ko" onclick="setLanguage('ko')">KR</button>
                     <button type="button" class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</button>
                 </div>
@@ -2447,8 +2476,7 @@ function _autoInit() {
     _i18nInitialized = true;
 
     // SEO: html[lang] 속성 즉시 설정 (DOM 준비 여부와 무관)
-    const langMap = { zh: 'zh-CN', ko: 'ko', en: 'en' };
-    document.documentElement.lang = langMap[currentLang] || 'zh-CN';
+    document.documentElement.lang = htmlLang();
 
     // 번역 적용: DOM 준비 여부에 따라 분기
     if (document.readyState === 'loading') {
@@ -2475,4 +2503,5 @@ _autoInit();
 window.setLanguage = setLanguage;
 window.t = t;
 window.getLang = getLang;
+window.isZhHant = () => currentLang === 'zh' && zhHant;
 window.applyTranslations = applyTranslations;
