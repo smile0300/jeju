@@ -42,12 +42,13 @@ function readShared() {
     const o = raw && b64.dec(raw);
     if (!o || !Array.isArray(o.w)) return null;
     const wish = o.w.map(id => { const i = id.indexOf(':'); return i > 0 ? { id, k: id.slice(0, i), key: id.slice(i + 1), name: { ko: id.slice(i + 1) } } : null; }).filter(Boolean);
-    return { wish, settings: { ...DEFAULT_SETTINGS, ...(o.s || {}) }, moves: o.m || {}, dayHotels: o.h || {} };
+    return { wish, settings: { ...DEFAULT_SETTINGS, ...(o.s || {}) }, moves: o.m || {}, dayHotels: o.h || {}, order: o.o || {} };
 }
 
-function shareUrl(trip, wish, settings, moves, dayHotels) {
+function shareUrl(trip, wish, settings, moves, dayHotels, order) {
     const payload = { w: wish.map(x => x.id), s: settings, m: moves };
     if (dayHotels && Object.keys(dayHotels).length) payload.h = dayHotels;
+    if (order && Object.keys(order).length) payload.o = order;
     const p = b64.enc(payload);
     return `${location.origin}/trip?from=${trip.fromIso}&to=${trip.toIso}&plan=${p}`;
 }
@@ -247,7 +248,12 @@ function readDayHotels() {
     const m = store.get(MOVES_KEY, {});
     return m.trip === tripKey() ? (m.dh || {}) : {};
 }
-function writeMoves(moves, ex, dh = readDayHotels()) { store.set(MOVES_KEY, { trip: tripKey(), moves, ex, dh }); }
+// 코스 방안 순서 { id: [dayIdx, rank] } — 다른 날로 옮기면 그 날에선 쓰이지 않는다
+function readOrder() {
+    const m = store.get(MOVES_KEY, {});
+    return m.trip === tripKey() ? (m.ord || {}) : {};
+}
+function writeMoves(moves, ex, dh = readDayHotels(), ord = readOrder()) { store.set(MOVES_KEY, { trip: tripKey(), moves, ex, dh, ord }); }
 
 function draw(box) {
     const { from, to } = view.trip;
@@ -261,9 +267,10 @@ function draw(box) {
     const moves = shared ? shared.moves : readMoves();
     const excluded = shared ? [] : readExcluded();
     const dayHotels = shared ? (shared.dayHotels || {}) : readDayHotels();
+    const order = shared ? (shared.order || {}) : readOrder();
     const wx = weatherFor(dates, view.wx?.forecast, view.wx?.history);
 
-    const plan = buildItinerary({ dates, wx, wish, ctx: view.ctx, settings, moves, excluded, dayHotels });
+    const plan = buildItinerary({ dates, wx, wish, ctx: view.ctx, settings, moves, excluded, dayHotels, order });
     // 이름 없는 공유 항목은 계산된 이름으로
     const nameOf = new Map();
     plan.days.forEach(d => d.entries.forEach(e => nameOf.set(e.v.id, e.v.name)));
@@ -310,7 +317,7 @@ function draw(box) {
             <button type="button" class="pl-btn-ghost" data-ip-share><i class="ph-duotone ph-link"></i> ${escapeHtml(tp('plan.share'))}</button>
             ${!shared && (locked.size || excluded.length || Object.keys(dayHotels).length) ? `<button type="button" class="pl-btn-ghost" data-ip-reset>${escapeHtml(tp('plan.reset_moves'))}</button>` : ''}
         </div>`;
-    view.last = { wish, settings, moves, dayHotels, names: nameOf };
+    view.last = { wish, settings, moves, dayHotels, order, names: nameOf };
 }
 
 /**
@@ -321,9 +328,13 @@ function applyPendingPlan(n) {
     const p = takePendingPlan();
     if (!p || !n) return;
     const moves = readMoves();
+    const ord = {};
     const ids = new Set();
-    p.days.forEach((list, i) => (list || []).forEach(id => { moves[id] = Math.min(i, n - 1); ids.add(id); }));
-    writeMoves(moves, readExcluded().filter(id => !ids.has(id)));
+    p.days.forEach((list, i) => (list || []).forEach((id, j) => {
+        const d = Math.min(i, n - 1);
+        moves[id] = d; ord[id] = [d, i * 100 + j]; ids.add(id);
+    }));
+    writeMoves(moves, readExcluded().filter(id => !ids.has(id)), readDayHotels(), ord);
     view.applied = { plan: p.days.length, trip: n };
 }
 
@@ -372,14 +383,14 @@ function bindPanel(box) {
             if (go.dataset.ipGo === 'oreum') window.oreumApp?.switchTab('oreum');
             return;
         }
-        if (t.closest('[data-ip-reset]')) { writeMoves({}, [], {}); view.applied = null; redraw(); return; }
+        if (t.closest('[data-ip-reset]')) { writeMoves({}, [], {}, {}); view.applied = null; redraw(); return; }
         if (t.closest('[data-ip-save-shared]')) {
             const sh = view.shared;
             if (sh) {
                 writeWish(sh.wish.map(w => ({ ...w, name: view.last?.names?.get(w.id) || w.name })));
                 const { hotel, arrive, depart, pace, move } = sh.settings || {};
                 setProfile({ hotel, arrive, depart, pace, move });
-                writeMoves(sh.moves, [], sh.dayHotels || {});
+                writeMoves(sh.moves, [], sh.dayHotels || {}, sh.order || {});
                 const url = new URL(location.href); url.searchParams.delete('plan');
                 history.replaceState(history.state, '', url.pathname + url.search);
                 view.shared = null;
@@ -413,7 +424,7 @@ function bindPanel(box) {
         }
         const share = t.closest('[data-ip-share]');
         if (share && view.last) {
-            const url = shareUrl(view.trip, view.last.wish, view.last.settings, view.last.moves, view.last.dayHotels);
+            const url = shareUrl(view.trip, view.last.wish, view.last.settings, view.last.moves, view.last.dayHotels, view.last.order);
             if (await copyText(url)) flashLabel(share, tp('plan.copied'));
         }
     });

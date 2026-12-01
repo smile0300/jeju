@@ -197,6 +197,28 @@ export function orderNodes(nodes, from, to) {
     return [...head, ...best];
 }
 
+/**
+ * 코스 방안대로 넘어온 장소(rankOf가 값을 주는 곳)는 그 순서 그대로 두고, 나머지는 가장 덜 돌아가는 자리에 끼운다.
+ * 방안 장소가 2곳 미만이면 보통 최단 순서. 한라산은 늘 맨 앞
+ */
+function orderKept(nodes, from, to, rankOf) {
+    const kept = nodes.filter(n => !n.hike && rankOf(n) != null).sort((a, b) => rankOf(a) - rankOf(b));
+    if (kept.length < 2) return orderNodes(nodes, from, to);
+    const head = nodes.filter(n => n.hike);
+    const start = head.length ? head[head.length - 1].pos : from;
+    let seq = kept;
+    for (const n of nodes.filter(x => !x.hike && rankOf(x) == null)) {
+        let best = seq, bestLen = Infinity;
+        for (let i = 0; i <= seq.length; i++) {
+            const c = [...seq.slice(0, i), n, ...seq.slice(i)];
+            const l = routeLen(c, start, to);
+            if (l < bestLen) { bestLen = l; best = c; }
+        }
+        seq = best;
+    }
+    return [...head, ...seq];
+}
+
 // ── 시간 흐름 계산 ───────────────────────────────────────────────────
 /** seq(식사 포함)를 시간 순서대로 → { entries, back, end } */
 function simulate(seq, win, mode) {
@@ -318,11 +340,12 @@ const windy = (w) => (w?.wind || 0) >= WINDY;
  * input = {
  *   dates: [Date...], wx: [{ rainy, pop, wind, known, icon }...],
  *   wish: [wishlist 항목], ctx: { eats, festivals, festPos },
- *   settings: { hotel, arrive, depart, pace, move }, moves: { id: dayIdx }, excluded: [id]
+ *   settings: { hotel, arrive, depart, pace, move }, moves: { id: dayIdx }, excluded: [id],
+ *   order: { id: [dayIdx, rank] } (코스 방안 순서 — 그 날에 있을 때만 순서를 지킨다)
  * }
  */
 export function buildItinerary(input) {
-    const { dates, wx = [], wish = [], ctx = {}, moves = {}, dayHotels = {} } = input;
+    const { dates, wx = [], wish = [], ctx = {}, moves = {}, dayHotels = {}, order = {} } = input;
     const S = { ...DEFAULT_SETTINGS, ...(input.settings || {}) };
     const pace = DAY_START[S.pace] ? S.pace : 3;
     const mode = S.move === 'taxi' ? 'taxi' : 'bus';
@@ -458,7 +481,8 @@ export function buildItinerary(input) {
     const suggestedBy = new Map();   // 추천 식당 id → 그 식당을 쓴 날 (여러 날에 같은 집이 나오지 않게)
     const overflow = [];
     const layout = (day) => {
-        const nodes = orderNodes(day.items.filter(x => !x.meal), day.win.from, day.win.to);
+        const rankOf = (v) => { const o = order[v.id]; return Array.isArray(o) && o[0] === day.i ? o[1] : null; };
+        const nodes = orderKept(day.items.filter(x => !x.meal), day.win.from, day.win.to, rankOf);
         const meals = day.items.filter(x => x.meal);
         const usedHere = new Set([...usedMeals].filter(id => !meals.some(m => m.id === id)));
         suggestedBy.forEach((d, id) => { if (d !== day.i) usedHere.add(id); });
