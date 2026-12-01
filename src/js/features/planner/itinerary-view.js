@@ -8,8 +8,9 @@ import { buildItinerary, clock, DEFAULT_SETTINGS, HOTELS } from './itinerary.js'
 import { HIKES } from '../../../data/hikes.js';
 import { FESTIVAL_POS } from '../../../data/festival-geo.js';
 import { krwToCny } from '../../../data/taxi.js';
+import { setProfile, itineraryFromProfile, takePendingPlan } from './trip-profile.js';
 
-const SETTINGS_KEY = 'jeju_plan_settings_v1';
+const SETTINGS_KEY = 'jeju_plan_settings_v1';   // 예전 설정 (읽기만). 이제 설정은 trip-profile.js 한 곳에 쓴다
 const MOVES_KEY = 'jeju_plan_moves_v1';
 const LAST_KEY = 'jeju_plan_last_v1';
 const LOCALES = { zh: 'zh-CN', ko: 'ko-KR', en: 'en-US' };
@@ -215,6 +216,8 @@ function totalHtml(t) {
  */
 export async function renderPlanPanel(box, trip, wxData = {}) {
     if (!box) return;
+    // 다른 여행 날짜로 바뀌면 '방안대로 배치했어요' 알림은 지운다
+    if (view.trip && `${view.trip.fromIso}~${view.trip.toIso}` !== `${trip.fromIso}~${trip.toIso}`) view.applied = null;
     box.dataset.ipTrip = `${trip.fromIso}~${trip.toIso}`;
     if (!box.dataset.ipBound) bindPanel(box);
     view.box = box;
@@ -251,8 +254,10 @@ function draw(box) {
     const dates = [];
     for (let d = new Date(from); d <= to; d.setDate(d.getDate() + 1)) dates.push(new Date(d));
     const shared = view.shared;
+    if (!shared) applyPendingPlan(dates.length);
     const wish = shared ? shared.wish : readWish();
-    const settings = shared ? shared.settings : { ...DEFAULT_SETTINGS, ...store.get(SETTINGS_KEY, {}) };
+    // 설정: 기본값 ← 예전 저장값 ← 추천 코스 질문과 같이 쓰는 설정(trip-profile)
+    const settings = shared ? shared.settings : { ...DEFAULT_SETTINGS, ...store.get(SETTINGS_KEY, {}), ...itineraryFromProfile() };
     const moves = shared ? shared.moves : readMoves();
     const excluded = shared ? [] : readExcluded();
     const dayHotels = shared ? (shared.dayHotels || {}) : readDayHotels();
@@ -289,6 +294,7 @@ function draw(box) {
     box.innerHTML = `
         <p class="pl-muted ip-intro">${escapeHtml(tp('plan.intro'))}</p>
         ${shared ? `<div class="ip-banner"><span><i class="ph-duotone ph-share-network"></i> ${escapeHtml(tp('plan.shared'))}</span><button type="button" class="pl-btn-ghost" data-ip-save-shared>${escapeHtml(tp('plan.save_shared'))}</button></div>` : ''}
+        ${!shared && view.applied ? `<div class="ip-banner ip-banner-plan"><i class="ph-duotone ph-calendar-check"></i> ${escapeHtml(tp(view.applied.plan === view.applied.trip ? 'plan.applied' : 'plan.applied_diff', { a: view.applied.plan, b: view.applied.trip }))}</div>` : ''}
         ${replanned ? `<div class="ip-banner ip-banner-wx"><i class="ph-duotone ph-cloud-sun"></i> ${escapeHtml(replanned)}</div>` : ''}
         ${shared ? '' : wishHtml(wishShown)}
         ${shared ? '' : settingsHtml(settings)}
@@ -307,6 +313,20 @@ function draw(box) {
     view.last = { wish, settings, moves, dayHotels, names: nameOf };
 }
 
+/**
+ * 코스 페이지·추천 코스 탭의 '이 방안으로 일정 만들기'로 넘어온 날짜별 장소를 이 여행 날짜에 고정한다.
+ * 방안이 여행보다 길면 남는 날 장소는 마지막 날로 (내 일정 화면에서 다시 옮길 수 있다)
+ */
+function applyPendingPlan(n) {
+    const p = takePendingPlan();
+    if (!p || !n) return;
+    const moves = readMoves();
+    const ids = new Set();
+    p.days.forEach((list, i) => (list || []).forEach(id => { moves[id] = Math.min(i, n - 1); ids.add(id); }));
+    writeMoves(moves, readExcluded().filter(id => !ids.has(id)));
+    view.applied = { plan: p.days.length, trip: n };
+}
+
 function bindPanel(box) {
     box.dataset.ipBound = '1';
     const redraw = () => draw(box);
@@ -315,9 +335,8 @@ function bindPanel(box) {
         const chip = t.closest('[data-chip-group^="ip-"] .pl-chip');
         if (chip) {
             const name = chip.closest('[data-chip-group]').dataset.chipGroup.slice(3);
-            const s = { ...DEFAULT_SETTINGS, ...store.get(SETTINGS_KEY, {}) };
-            s[name] = name === 'pace' ? Number(chip.dataset.value) : chip.dataset.value;
-            store.set(SETTINGS_KEY, s);
+            // 고른 항목만 공용 설정에 (추천 코스 질문에도 같은 답으로 보인다)
+            setProfile({ [name]: name === 'pace' ? Number(chip.dataset.value) : chip.dataset.value });
             setTimeout(redraw, 0); // 바깥 칩 핸들러가 active 표시를 바꾼 뒤 다시 그린다
             return;
         }
@@ -353,12 +372,13 @@ function bindPanel(box) {
             if (go.dataset.ipGo === 'oreum') window.oreumApp?.switchTab('oreum');
             return;
         }
-        if (t.closest('[data-ip-reset]')) { writeMoves({}, [], {}); redraw(); return; }
+        if (t.closest('[data-ip-reset]')) { writeMoves({}, [], {}); view.applied = null; redraw(); return; }
         if (t.closest('[data-ip-save-shared]')) {
             const sh = view.shared;
             if (sh) {
                 writeWish(sh.wish.map(w => ({ ...w, name: view.last?.names?.get(w.id) || w.name })));
-                store.set(SETTINGS_KEY, sh.settings);
+                const { hotel, arrive, depart, pace, move } = sh.settings || {};
+                setProfile({ hotel, arrive, depart, pace, move });
                 writeMoves(sh.moves, [], sh.dayHotels || {});
                 const url = new URL(location.href); url.searchParams.delete('plan');
                 history.replaceState(history.state, '', url.pathname + url.search);

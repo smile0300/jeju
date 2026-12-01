@@ -3,7 +3,7 @@
 import { corsPreflight, jsonResponse, gasUrl } from '../../lib/gas.js';
 
 const ALLOWED = {
-  event: ['answers', 'open'],
+  event: ['answers', 'open', 'use'],
   days: ['1', '2', '3', '4', '5', '6'],
   with: ['couple', 'friends', 'solo', 'parents'],
   hotel: ['jeju', 'hamdeok', 'aewol', 'jungmun', 'seogwipo', 'east', 'none'],

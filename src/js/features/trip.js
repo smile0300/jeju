@@ -2,11 +2,14 @@ import { tr, trKo, pick, lang, escapeHtml } from './planner/strings.js';
 import { getForecastDays, getHistoricalDays, getRegionalWeatherForDate, getFestivalsBetween, toYmd } from './planner/forecast.js';
 import { renderFestivalItems } from './festival.js';
 import { chipGroup, bindChips, readChips, partyStepper, bindPartySteppers, wechatQrHtml, showStatus, submitRequest, copyText, flashLabel } from './planner/shared.js';
-import { BLOCKS, COMBOS, isInSeason } from '../../data/courses.js';
-import { mapHtml, moveHtml, timelineHtml, blockLabel } from './planner/course-view.js';
+import { BLOCKS } from '../../data/courses.js';
+import { mapHtml, moveHtml, timelineHtml, blockLabel, fitDay, transferDayHtml, FLIGHT_ARRIVE, FLIGHT_DEPART, DEPART_BEFORE } from './planner/course-view.js';
+import { rankBlocks } from './planner/course-match.js';
+import { prefsOf, hotelKeyOf, plansFor, framesForOf, dayName, frameNoteHtml, usePlan } from './planner/course-plan.js';
+import { readProfile, courseAnswersFor } from './planner/trip-profile.js';
 import { CHARTER_PRICES } from '../../data/charter.js';
 import { renderPlanPanel } from './planner/itinerary-view.js';
-import { readWish } from './planner/wishlist.js';
+import { readWish, goPlan } from './planner/wishlist.js';
 import { tp } from './planner/plan-strings.js';
 
 // 여행 일정 도우미 (올인원 여행 브리핑):
@@ -45,7 +48,7 @@ const QRES_TYPES = [
 ];
 
 let renderToken = 0; // 늦게 도착한 이전 요청이 화면을 덮어쓰지 않도록
-const courseState = { tab: 'weather', dayIdx: 0, forceRainy: false, lastCards: [] };
+const courseState = { tab: 'weather', dayIdx: 0, planIdx: 0, forceRainy: false, lastCards: [] };
 
 const parseIso = (s) => {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
@@ -457,49 +460,74 @@ function outfitHtml(cards) {
     </div>`;
 }
 
-// ── 추천 코스 매칭 (미니맵·타임라인·택시 vs 대절 비교는 course-view.js 공용) ─────────────
+// ── 추천 코스: 코스 페이지와 같은 방식(course-plan.js)으로, 같은 설정(trip-profile.js)을 써서 ─────────────
+// 여행 일수 + 숙소·비행기·이동·속도 설정 + 코스 질문의 누구와·취향 → 방안 3개. 코스 페이지에서 고른 방안이 있으면 맨 앞에.
 
-/** 여행 일수에 맞춘 코스 키 배열 반환. 당일이면 기본 지역 코스 + 여행 달에 제철인 계절 코스 */
-function getMatchedCourseKeys(dCount, from) {
-    if (dCount <= 1) {
-        const month = from.getMonth() + 1;
-        const seasonal = Object.keys(BLOCKS).filter(k => isInSeason(BLOCKS[k], month));
-        return ['east', 'west', 'south', 'north', 'mid', ...seasonal, 'rainy'];
+const MAX_PLAN_DAYS = MAX_TRIP_DAYS;   // 여행 날짜 그대로 (코스 질문은 6일까지지만 브리핑은 14일까지)
+
+/** 이 여행의 추천 방안 목록 [{ keys, mine }] (당일치기면 하루 코스 하나씩) */
+function tripCoursePlans(a, dCount) {
+    if (dCount === 1) return rankBlocks(prefsOf(a)).slice(0, 6).map(k => ({ keys: [k] }));
+    const plans = plansFor(a, 3).map(keys => ({ keys }));
+    const mine = readProfile().plan?.keys;
+    if (Array.isArray(mine) && mine.length === dCount && mine.every(k => BLOCKS[k] || k === '-')) {
+        const sig = mine.join(',');
+        return [{ keys: mine, mine: true }, ...plans.filter(p => p.keys.join(',') !== sig)].slice(0, 3);
     }
-    const target = Math.min(6, dCount);
-    const combo = COMBOS.find(c => c.days.length === target) || COMBOS[COMBOS.length - 1];
-    return combo.days;
+    return plans;
+}
+
+/** 지금 설정 한 줄 요약 (어떤 기준으로 추천했는지) */
+function settingsBrief(a) {
+    const parts = [];
+    if (a.hotel && a.hotel !== 'none') parts.push(tp(`plan.hotel.${a.hotel}`));
+    if (FLIGHT_ARRIVE[a.arrive]) parts.push(tr(`wiz.arrive.${a.arrive}`));
+    if (FLIGHT_DEPART[a.depart]) parts.push(tr(`wiz.depart.${a.depart}`));
+    if (a.move) parts.push(tr(`wiz.move.${a.move}`));
+    return parts.join(' · ');
 }
 
 function renderTripCourseBox(root, from, to) {
     const box = root.querySelector('#trip-course-box');
     if (!box) return;
 
-    const dCount = dayCount(from, to);
+    const dCount = Math.min(dayCount(from, to), MAX_PLAN_DAYS);
     const isSingle = dCount === 1;
-    const keys = getMatchedCourseKeys(dCount, from);
-    const idx = Math.min(courseState.dayIdx, keys.length - 1);
-    const activeCard = !isSingle ? courseState.lastCards[idx] : courseState.lastCards[0];
-    const isDayRainy = !!(activeCard && activeCard.rainy);
+    const a = courseAnswersFor(dCount);
+    const hk = hotelKeyOf(a);
+    const plans = tripCoursePlans(a, dCount);
+    if (!plans.length) {
+        box.innerHTML = `<p class="pl-frame-note"><i class="ph-duotone ph-airplane-tilt"></i> ${tr('course.no_time')}</p>
+            <button type="button" class="pl-link" onclick="showSection('course')">${escapeHtml(tr('trip.course.all_btn'))}</button>`;
+        return;
+    }
 
-    const effectiveKey = (!isSingle && courseState.forceRainy) ? 'rainy' : keys[idx];
-    const block = BLOCKS[effectiveKey] || BLOCKS.east;
+    // 당일치기: 칩 = 하루 코스 후보 / 여러 날: 위 칩 = 방안, 아래 칩 = 날짜
+    const pIdx = isSingle ? Math.min(courseState.dayIdx, plans.length - 1) : Math.min(courseState.planIdx, plans.length - 1);
+    const keys = plans[pIdx].keys;
+    const frames = isSingle ? [null] : framesForOf(a, keys);
+    const idx = isSingle ? 0 : Math.min(courseState.dayIdx, keys.length - 1);
+    const key = keys[idx];
+    const frame = frames[idx];
+    const card = courseState.lastCards[isSingle ? 0 : idx];
+    const isDayRainy = !!(card && card.rainy);
 
-    const tabsHtml = keys.map((k, i) => {
-        if (isSingle) {
-            return `<button type="button" class="pl-chip${i === idx ? ' active' : ''}" data-trip-cday="${i}">${escapeHtml(blockLabel(BLOCKS[k]))}</button>`;
-        }
+    const planChips = isSingle
+        ? plans.map((p, i) => `<button type="button" class="pl-chip${i === pIdx ? ' active' : ''}" data-trip-cday="${i}">${escapeHtml(blockLabel(BLOCKS[p.keys[0]]))}</button>`).join('')
+        : plans.map((p, i) => `<button type="button" class="pl-chip${i === pIdx ? ' active' : ''}" data-trip-cplan="${i}">${escapeHtml(p.mine ? tr('course.my_plan') : tr('course.plan_alt', { n: i + 1 - (plans[0].mine ? 1 : 0) }))}</button>`).join('');
+    const dayChips = isSingle ? '' : keys.map((k, i) => {
         const dayDate = new Date(from);
         dayDate.setDate(from.getDate() + i);
         const md = `${dayDate.getMonth() + 1}/${dayDate.getDate()}`;
         const c = courseState.lastCards[i];
         const rainDot = c && c.rainy ? ' ☔' : '';
         return `<button type="button" class="pl-chip${i === idx ? ' active' : ''}" data-trip-cday="${i}">
-            ${escapeHtml(tr('course.day', { n: i + 1 }))} (${md}) · ${escapeHtml(blockLabel(BLOCKS[k]))}${rainDot}
+            ${escapeHtml(tr('course.day', { n: i + 1 }))} (${md}) · ${escapeHtml(dayName(k, i))}${rainDot}
         </button>`;
     }).join('');
 
-    const rainBanner = (!isSingle && (isDayRainy || courseState.forceRainy))
+    const isMoveDay = !BLOCKS[key];
+    const rainBanner = (!isSingle && !isMoveDay && (isDayRainy || courseState.forceRainy))
         ? `<div class="pl-trip-rain-bar">
             <span>${escapeHtml(tr('trip.course.rain_tip'))}</span>
             <button type="button" class="pl-btn-ghost" data-toggle-rainy="1">
@@ -508,21 +536,43 @@ function renderTripCourseBox(root, from, to) {
            </div>`
         : '';
 
+    let body;
+    if (isMoveDay) {
+        // 저녁 도착 / 오전 출발: 코스 없이 공항 ↔ 숙소
+        const kind = frame?.kind || (idx === 0 ? 'arrive' : 'depart');
+        const t = kind === 'arrive' ? (frame?.landAt ?? FLIGHT_ARRIVE.eve) : (frame?.deadline ?? FLIGHT_DEPART.am - DEPART_BEFORE);
+        body = `<div class="pl-card pl-trip-course-card">${transferDayHtml(kind, hk, t)}</div>`;
+    } else {
+        // 비 오는 날 실내 코스로 바꾸면 하루 틀 없이 그 코스 그대로
+        const full = BLOCKS[!isSingle && courseState.forceRainy ? 'rainy' : key] || BLOCKS.east;
+        const day = !isSingle && courseState.forceRainy ? null : frame;
+        const block = fitDay(full, hk, day);
+        body = `<div class="pl-card pl-trip-course-card">
+            <div class="pl-trip-course-head">
+                <span class="pl-tag">${escapeHtml(blockLabel(full))}</span>
+                <h4 class="pl-detail-title">${escapeHtml(pick(full.title))}</h4>
+                <p class="pl-detail-sub">${escapeHtml(pick(full.summary))}</p>
+            </div>
+            ${frameNoteHtml(day, block.stops.length, full.stops.length)}
+            ${mapHtml(block.stops)}
+            ${moveHtml(block, { compact: true, hotelKey: hk, day })}
+            ${timelineHtml(block, { extraClass: 'pl-trip-timeline', hotelKey: hk, day })}
+        </div>`;
+    }
+
+    const brief = settingsBrief(a);
     box.innerHTML = `
         <p class="pl-muted">${escapeHtml(isSingle ? tr('trip.course.desc_single') : tr('trip.course.desc_multi', { d: durationLabel(from, to) }))}</p>
-        <div class="pl-filter"><div class="pl-chips">${tabsHtml}</div></div>
+        ${brief ? `<p class="pl-muted pl-hint"><i class="ph-duotone ph-sliders-horizontal"></i> ${escapeHtml(tr('trip.course.based', { s: brief }))}
+            <button type="button" class="pl-link pl-inline" onclick="showSection('course')">${escapeHtml(tr('trip.course.change'))}</button></p>` : ''}
+        <div class="pl-filter"><div class="pl-chips">${planChips}</div></div>
+        ${dayChips ? `<div class="pl-filter"><div class="pl-chips">${dayChips}</div></div>` : ''}
         ${rainBanner}
-        <div class="pl-card pl-trip-course-card">
-            <div class="pl-trip-course-head">
-                <span class="pl-tag">${escapeHtml(blockLabel(block))}</span>
-                <h4 class="pl-detail-title">${escapeHtml(pick(block.title))}</h4>
-                <p class="pl-detail-sub">${escapeHtml(pick(block.summary))}</p>
-            </div>
-            ${mapHtml(block.stops)}
-            ${moveHtml(block, { compact: true })}
-            <p class="pl-muted pl-hint"><i class="ph-duotone ph-info"></i> ${tr('course.copy_hint')}</p>
-            ${timelineHtml(block, { extraClass: 'pl-trip-timeline' })}
-        </div>
+        ${body}
+        <section class="pl-use-plan">
+            <button type="button" class="res-submit-btn" data-trip-use-plan="${escapeHtml(keys.join(','))}"><i class="ph-duotone ph-calendar-check"></i> <span>${tr('course.use_plan')}</span></button>
+            <p class="pl-muted pl-hint">${tr('course.use_plan_sub_trip')}</p>
+        </section>
         <button type="button" class="pl-link" onclick="showSection('course')">${escapeHtml(tr('trip.course.all_btn'))}</button>`;
 }
 
@@ -778,6 +828,7 @@ async function renderResult(root, { from, to }) {
 
     courseState.tab = 'weather';
     courseState.dayIdx = 0;
+    courseState.planIdx = 0;
     courseState.forceRainy = false;
     courseState.lastCards = [];
 
@@ -986,6 +1037,27 @@ function bindTripInteractions(root) {
             courseState.forceRainy = false;
             const range = readRangeFromUrl();
             if (range) renderTripCourseBox(root, range.from, range.to);
+            return;
+        }
+        // 추천 방안 전환 (여러 날)
+        const planBtn = e.target.closest('[data-trip-cplan]');
+        if (planBtn) {
+            courseState.planIdx = parseInt(planBtn.dataset.tripCplan, 10) || 0;
+            courseState.dayIdx = 0;
+            courseState.forceRainy = false;
+            const range = readRangeFromUrl();
+            if (range) renderTripCourseBox(root, range.from, range.to);
+            return;
+        }
+        // 이 방안으로 일정 만들기 → 내 일정 탭에 날짜별로 고정
+        const useBtn = e.target.closest('[data-trip-use-plan]');
+        if (useBtn) {
+            const range = readRangeFromUrl();
+            if (!range) return;
+            const keys = useBtn.dataset.tripUsePlan.split(',').filter(k => BLOCKS[k] || k === '-');
+            const dropped = usePlan(courseAnswersFor(Math.min(dayCount(range.from, range.to), MAX_PLAN_DAYS)), keys);
+            if (dropped) window.alert?.(tr('course.use_plan_trim', { n: dropped }));
+            goPlan();
             return;
         }
         // 우천 실내 코스 전환 토글

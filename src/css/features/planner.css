@@ -1706,3 +1706,10 @@
 .pl-stop-airport .pl-stop-time { margin-left: auto; font-size: 0.8rem; color: #1971C2; }
 .pl-daychip i { margin-right: 3px; color: #1971C2; }
 .pl-daychip-move { opacity: 0.75; }
+
+/* 이 방안으로 일정 만들기 (course.js usePlanHtml · trip.js 추천 코스 탭) */
+.pl-use-plan { margin: 14px 0 4px; }
+.pl-use-plan .res-submit-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.pl-use-plan .pl-hint { margin-top: 6px; text-align: center; }
+.pl-link.pl-inline { display: inline; padding: 0; margin-left: 4px; font-size: inherit; }
+.ip-banner.ip-banner-plan { justify-content: flex-start; background: #EBFBEE; color: #2B8A3E; }

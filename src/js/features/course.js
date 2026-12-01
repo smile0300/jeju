@@ -3,11 +3,13 @@ import { tp } from './planner/plan-strings.js';
 import { chipGroup, bindChips, copyText, flashLabel } from './planner/shared.js';
 import { BLOCKS, CONCEPTS, COMPANIONS, COURSES_DRAFT } from '../../data/courses.js';
 import { mapHtml, moveHtml, timelineHtml, fillMeals, blockLabel, nowBadge, busBadgeHtml, driveTotal, coverHtml, planCoverHtml, money, COURSE_HOTEL_KEYS,
-    fitDay, transferDayHtml, hhmm, hotelLegs, FLIGHT_ARRIVE, FLIGHT_DEPART, ARRIVE_READY, DEPART_BEFORE } from './planner/course-view.js';
-import { rankBlocks, buildPlans, dayCost, isGoodMatch } from './planner/course-match.js';
+    fitDay, transferDayHtml, FLIGHT_ARRIVE, FLIGHT_DEPART, DEPART_BEFORE } from './planner/course-view.js';
+import { rankBlocks, dayCost, isGoodMatch } from './planner/course-match.js';
 import { builderHtml, onBuilderChip, onBuilderClick, startFromBlock } from './planner/course-builder.js';
-import { wishAllBtnHtml } from './planner/wishlist.js';
+import { wishAllBtnHtml, goPlan } from './planner/wishlist.js';
 import { logCourse } from './planner/course-log.js';
+import { MOVE_BUDGET, PACE_VALUE, daysOf, hotelKeyOf, budgetOf, prefsOf, courseDaysOf, plansFor, dayName, framesForOf, frameNoteHtml, usePlan } from './planner/course-plan.js';
+import { readProfile, setProfile, profilePatchFromAnswer, answersFromProfile, savedTripDays } from './planner/trip-profile.js';
 
 const MAX_DAYS = 6;
 const PLAN_COUNT = 3;
@@ -17,8 +19,7 @@ const WIZ_STORE_KEY = 'jeju_course_wiz_v1';
 
 // ── 단계별 질문: 하나 고르면 다음 질문이 아래에 열린다 ──
 // 사실(며칠·누구와·숙소)을 먼저, 취향(컨셉·이동·속도)을 나중에 묻는다.
-const MOVE_BUDGET = { bus: 3, taxi: 4, charter: 4 };      // 이동수단 → 예산 단계 (4부터 택시 기준 비용)
-const PACE_VALUE = { relaxed: 1.5, normal: 3, packed: 4.5 };
+// 숙소·비행기·이동·속도는 여행 브리핑 '내 일정' 설정과 같은 값을 쓴다 (trip-profile.js)
 const WITH_PARTY = { solo: 1, couple: 2, friends: 3, parents: 3 };
 
 // 비행기 시각대: 2일 이상일 때만 묻는다 (첫날·마지막 날을 반나절로 잡기 위해)
@@ -39,12 +40,13 @@ const STEPS = [
 function readWiz() {
     try {
         const w = JSON.parse(localStorage.getItem(WIZ_STORE_KEY) || 'null');
-        if (w && typeof w.answers === 'object') return { answers: w.answers, done: !!w.done };
+        if (w && typeof w.answers === 'object') return { answers: w.answers, done: !!w.done, at: w.at || 0 };
     } catch (e) { /* 무시 */ }
-    return { answers: {}, done: false };
+    return { answers: {}, done: false, at: 0 };
 }
 function saveWiz() {
-    try { localStorage.setItem(WIZ_STORE_KEY, JSON.stringify({ answers: state.answers, done: state.done })); } catch (e) { /* 무시 */ }
+    state.at = Date.now();
+    try { localStorage.setItem(WIZ_STORE_KEY, JSON.stringify({ answers: state.answers, done: state.done, at: state.at })); } catch (e) { /* 무시 */ }
 }
 
 const saved = readWiz();
@@ -55,8 +57,28 @@ const state = {
     pendingConcepts: null,       // 여러 개 고르는 질문에서 '다음'을 누르기 전 선택
     party: WITH_PARTY[saved.answers.with] || 2,
     detail: null, detailDay: 0,
+    at: saved.at,                // 마지막으로 답을 바꾼 때 (여행 브리핑 날짜가 더 최근이면 그 일수를 따른다)
 };
+syncFromProfile();
 state.step = firstUnanswered(0);
+
+/**
+ * 여행 브리핑에서 바꾼 설정(숙소·비행기·이동·속도)과 여행 날짜 일수를 질문 답에 반영한다.
+ * 날짜는 질문에 답한 뒤 새로 고른 경우에만 따른다. 바뀐 게 있으면 true
+ */
+function syncFromProfile() {
+    let changed = false;
+    for (const [k, v] of Object.entries(answersFromProfile(readProfile()))) {
+        if (state.answers[k] !== v) { state.answers[k] = v; changed = true; }
+    }
+    const trip = savedTripDays();
+    if (trip && trip.at > state.at) {
+        const d = String(Math.min(trip.days, MAX_DAYS));
+        if (state.answers.days !== d) { state.answers.days = d; changed = true; }
+    }
+    if (changed) state.party = WITH_PARTY[state.answers.with] || state.party;
+    return changed;
+}
 
 // 지금 물을 수 있는 질문인가 (당일치기면 비행기 시각은 묻지 않는다)
 function isActive(s) { return !s.when || s.when(); }
@@ -70,70 +92,17 @@ function firstUnanswered(from) {
     return -1;
 }
 
-const days = () => Number(state.answers.days) || 1;
-const hotelKey = () => (COURSE_HOTEL_KEYS.includes(state.answers.hotel) ? state.answers.hotel : 'jeju');
-const budget = () => MOVE_BUDGET[state.answers.move] || 3;
-
-function prefs() {
-    const a = state.answers;
-    const concepts = (a.concepts || []).filter(c => c !== 'any');
-    const pace = a.pace ? PACE_VALUE[a.pace] : a.with === 'parents' ? PACE_VALUE.relaxed : 3;
-    return {
-        pace, budget: budget(), concepts, companion: a.with || 'all',
-        hotel: COURSE_HOTEL_KEYS.includes(a.hotel) ? a.hotel : null,
-    };
-}
+// 방안 만드는 방식은 course-plan.js (여행 브리핑 추천 코스 탭과 같은 결과)
+const days = () => daysOf(state.answers);
+const hotelKey = () => hotelKeyOf(state.answers);
+const budget = () => budgetOf(state.answers);
+const prefs = () => prefsOf(state.answers);
 
 const durationLabel = (d) => (d === 1 ? tr('common.daytrip') : tr('common.nights', { d, n: d - 1 }));
-const shortTitle = (b) => pick(b.title).split(/[:：]/)[0].trim();
 const costText = (krw) => tr('course.cost', money(krw));
 
-/**
- * 날짜별 하루 틀: 첫날은 공항에서 착륙 뒤 출발, 마지막 날은 이륙 2시간 전까지 공항 도착.
- * 저녁 도착·오전 출발이면 그날은 코스 없이 이동만(skip). 비행기 시각을 모르면 오전 도착·저녁 출발로 본다.
- * 가운데 날과 당일치기는 null (오전 10시 숙소 출발 → 숙소 복귀)
- */
-function dayFrames() {
-    const D = days();
-    if (D < 2) return [null];
-    const a = FLIGHT_ARRIVE[state.answers.arrive] ? state.answers.arrive : 'am';
-    const d = FLIGHT_DEPART[state.answers.depart] ? state.answers.depart : 'eve';
-    return Array.from({ length: D }, (_, i) => {
-        if (i === 0) return { kind: 'arrive', from: 'airport', to: 'hotel', landAt: FLIGHT_ARRIVE[a], start: FLIGHT_ARRIVE[a] + ARRIVE_READY, skip: a === 'eve', assumed: a !== state.answers.arrive };
-        if (i === D - 1) return { kind: 'depart', from: 'hotel', to: 'airport', deadline: FLIGHT_DEPART[d] - DEPART_BEFORE, skip: d === 'am', assumed: d !== state.answers.depart };
-        return null;
-    });
-}
-const courseDays = () => dayFrames().filter(f => !f?.skip).length;
-
-/**
- * 코스 일수만큼 고른 하루 코스를 여행 날짜에 놓는다 ('-' = 이동만 하는 날).
- * 도착하는 날·떠나는 날에는 공항·숙소를 오가는 시간이 가장 짧은 코스를 놓고(우도는 배 시간 때문에 제외),
- * 나머지는 원래 순서(섬 한 바퀴)대로 가운데 날에 채운다.
- */
-function planDays(blocks) {
-    const frames = dayFrames();
-    const pool = [...blocks];
-    const keys = frames.map(f => (f?.skip ? '-' : null));
-    const endsMin = (k, f) => {
-        const h = hotelLegs(fitDay(BLOCKS[k], hotelKey(), f), hotelKey(), f);
-        return h ? (h.out.min || 0) + (h.back.min || 0) : Infinity;
-    };
-    frames.forEach((f, i) => {
-        if (!f || f.skip) return;
-        const cands = pool.filter(k => BLOCKS[k].transport !== 'udo');
-        if (!cands.length) return;
-        const best = cands.reduce((a, k) => (endsMin(k, f) < endsMin(a, f) ? k : a));
-        keys[i] = best;
-        pool.splice(pool.indexOf(best), 1);
-    });
-    return keys.map(k => k || pool.shift());
-}
-
-// 그 날 이름: 코스 짧은 제목, 이동만 하는 날은 '도착·체크인' / '체크아웃·공항'
-const dayName = (k, i, n) => (BLOCKS[k] ? shortTitle(BLOCKS[k]) : tr(i === 0 ? 'course.day_arrive_only' : 'course.day_depart_only'));
-// 저장된 일정 키와 지금 답이 어긋나면(날 수가 다르면) 틀 없이 보여준다
-const framesFor = (keys) => { const f = dayFrames(); return f.length === keys.length ? f : keys.map(() => null); };
+const courseDays = () => courseDaysOf(state.answers);
+const framesFor = (keys) => framesForOf(state.answers, keys);
 
 function answerText(step) {
     const v = state.answers[step.id];
@@ -178,6 +147,9 @@ function answer(stepIdx, value) {
     if (s.id === 'hotel' && COURSE_HOTEL_KEYS.includes(value)) {
         try { localStorage.setItem(HOTEL_STORE_KEY, value); } catch (e) { /* 무시 */ }
     }
+    // 숙소·비행기·이동·속도는 여행 브리핑 '내 일정' 설정에도 같은 값으로
+    const patch = profilePatchFromAnswer(s.id, value);
+    if (patch) setProfile(patch);
     state.pendingConcepts = null;
     const next = firstUnanswered(stepIdx + 1);
     if (next < 0) finish(); else state.step = next;
@@ -231,7 +203,7 @@ function resultsHtml() {
     const single = days() === 1 || noTime;
     const cards = single
         ? ranked.slice(0, 6).map(blockCardHtml)
-        : buildPlans(n, prefs(), PLAN_COUNT).map(planDays).map(planCardHtml);
+        : plansFor(state.answers, PLAN_COUNT).map(planCardHtml);
     // 추천에 안 든 코스도 볼 수 있게 (여러 날이면 하루 코스 전부)
     const rest = single ? ranked.slice(6) : ranked;
     const more = !rest.length ? '' : state.showAll
@@ -258,15 +230,11 @@ function listHtml() {
         </div>` : ''}`;
 }
 
-function frameNoteHtml(frame, shown, total) {
-    if (!frame) return '';
-    const base = frame.kind === 'arrive'
-        ? tr('course.frame.arrive', { t: hhmm(frame.landAt), s: hhmm(frame.start) })
-        : tr('course.frame.depart', { t: hhmm(frame.deadline) });
-    const trim = shown < total ? ` ${tr('course.frame.trim', { n: shown, m: total })}` : '';
-    const assumed = frame.assumed ? `<small>${tr('course.frame.assumed')}</small>` : '';
-    return `<p class="pl-frame-note"><i class="ph-duotone ph-airplane-tilt"></i> <span>${base}${trim}${assumed}</span></p>`;
-}
+// '이 방안으로 일정 만들기': 방안 그대로 '내 일정'(날짜·날씨·수정)으로 넘긴다
+const usePlanHtml = (keys) => `<section class="pl-use-plan">
+        <button type="button" class="res-submit-btn" data-use-plan="${escapeHtml(keys.join(','))}"><i class="ph-duotone ph-calendar-check"></i> <span>${tr('course.use_plan')}</span></button>
+        <p class="pl-muted pl-hint">${tr('course.use_plan_sub')}</p>
+    </section>`;
 
 function detailHtml() {
     const [type, id] = state.detail.split(':');
@@ -289,17 +257,13 @@ function detailHtml() {
     if (!BLOCKS[key]) {
         const kind = frame?.kind || (dayIdx === 0 ? 'arrive' : 'depart');
         const t = kind === 'arrive' ? (frame?.landAt ?? FLIGHT_ARRIVE.eve) : (frame?.deadline ?? FLIGHT_DEPART.am - DEPART_BEFORE);
-        return head + transferDayHtml(kind, hotelKey(), t);
+        return head + transferDayHtml(kind, hotelKey(), t) + usePlanHtml(keys);
     }
 
     const full = BLOCKS[key];
     const block = fitDay(full, hotelKey(), frame);   // 도착하는 날·떠나는 날은 시간 안에 갈 수 있는 곳만
     const stopItems = (b) => b.stops.map(s => ({ k: 'stop', key: s.name.ko, name: s.name }));
     const dayStops = stopItems(block);
-    const allPlanStops = isPlan
-        ? keys.flatMap((k, i) => (BLOCKS[k] ? stopItems(fitDay(BLOCKS[k], hotelKey(), frames[i])) : []))
-        : null;
-    const realDays = keys.filter(k => BLOCKS[k]).length;
 
     return `${head}
         ${isPlan ? `<p class="pl-detail-sub">${escapeHtml(pick(full.title))}</p>` : `<p class="pl-detail-sub">${escapeHtml(pick(full.summary))}</p>`}
@@ -308,10 +272,10 @@ function detailHtml() {
         ${coverHtml(key, { eager: true })}
         <p class="pl-course-cost">${costText(dayCost(block, budget()))} · ${tr(`course.pace.${full.pace || 3}`)}</p>
         ${mapHtml(block.stops)}
+        ${usePlanHtml(keys)}
         <section class="pl-wish-intro">
             <div class="pl-wish-intro-text"><i class="ph-fill ph-heart"></i>
                 <span><strong>${tp('wish.intro_title')}</strong><small>${tp('wish.intro_desc')}</small></span></div>
-            ${isPlan && realDays > 1 ? wishAllBtnHtml(allPlanStops, { label: tp('wish.all_plan', { d: keys.length }), cls: 'wish-all-primary' }) : ''}
             ${wishAllBtnHtml(dayStops)}
         </section>
         ${moveHtml(block, { hotelKey: hotelKey(), party: state.party, day: frame })}
@@ -390,6 +354,15 @@ function render() {
                 return;
             }
             if (e.target.closest('[data-show-all]')) { state.showAll = true; render(); return; }
+            const use = e.target.closest('[data-use-plan]');
+            if (use) {
+                const keys = use.dataset.usePlan.split(',').filter(k => BLOCKS[k] || k === '-');
+                const dropped = usePlan(state.answers, keys);
+                logCourse('use', state.answers, { course: state.detail });
+                if (dropped) window.alert?.(tr('course.use_plan_trim', { n: dropped }));
+                goPlan();
+                return;
+            }
             if (e.target.closest('[data-wiz-skip]')) { finish(); render(); scrollToQuestion(); return; }
             if (e.target.closest('[data-wiz-reset]')) {
                 state.answers = {}; state.done = false; state.step = 0; state.pendingConcepts = null; state.showAll = false;
@@ -444,7 +417,8 @@ function syncFromHistory() {
     state.detail = detail;
 }
 
-window.courseApp = { enter: () => { syncFromHistory(); render(); } };
+// 들어올 때마다 여행 브리핑에서 바꾼 설정·날짜를 다시 반영
+window.courseApp = { enter: () => { syncFromHistory(); if (syncFromProfile() && !state.done) state.step = firstUnanswered(0); render(); } };
 
 window.addEventListener('popstate', () => {
     if (window.location.pathname !== '/course') return;
