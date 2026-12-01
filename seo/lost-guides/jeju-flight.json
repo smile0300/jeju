@@ -9,8 +9,8 @@
     { "label": "Incheon Airport — Lost or damaged baggage", "url": "https://airport.kr/ap_en/1451/subview.do" }
   ],
   "en": {
-    "title": "Left Something on a Flight to or from Jeju? Airline Lost and Found Guide",
-    "desc": "Left your phone, passport or bag on the plane on a Jeju flight? Who holds items left on board, how to contact Jeju Air, Asiana, Korean Air and other airlines, and what details to give.",
+    "title": "Jeju Air Lost and Found — Left Something on a Jeju Flight?",
+    "desc": "Left your phone, passport or bag on a Jeju Air, Korean Air, Asiana or other flight to or from Jeju? Who holds it, how to contact the airline, and what to tell them.",
     "h1": "Left Something on a Jeju Flight",
     "summary": [
       "Items left <b>on board</b> are the airline's responsibility. Report to the airline as soon as possible with your flight number, date and seat.",
@@ -38,7 +38,7 @@
     ]
   },
   "zh": {
-    "title": "济州航班上落了东西？航空公司失物招领指南",
+    "title": "济州航空等航班失物招领：飞机上落了东西怎么办",
     "desc": "乘坐往返济州的航班把手机、护照或包落在飞机上？机上遗失物归谁管、如何联系济州航空、韩亚航空、大韩航空及中国航空公司，需要提供哪些信息。",
     "h1": "济州航班上遗失物品",
     "summary": [
