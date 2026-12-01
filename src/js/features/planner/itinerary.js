@@ -41,6 +41,10 @@ const OVER_OK = 20;              // 하루 끝 시각을 이만큼(분) 넘는 �
 const UDO_PORT = [33.4721, 126.9332], UDO_PIER = [33.4995, 126.9530];
 const FERRY_MIN = 35;            // 배 15분 + 기다림
 export const isUdo = (p) => !!p && p[0] > 33.485 && p[1] > 126.935;
+// 우도에서 나오는 마지막 배 전에 섬을 떠나야 하는 시각 (겨울 11~2월은 배가 일찍 끊긴다)
+const udoLastLeave = (date) => { const m = date.getMonth() + 1; return (m >= 11 || m <= 2) ? 16 * 60 + 30 : 17 * 60 + 30; };
+/** 하루 흐름에서 우도 마지막 장소를 떠나는 시각 (우도에 안 가면 null) */
+const udoLeaveAt = (sim) => sim.entries.reduce((t, e) => (isUdo(e.v.pos) ? Math.max(t ?? 0, e.at + e.v.stay) : t), null);
 
 const INDOOR_RE = /뮤지엄|박물관|벙커|아쿠아|미술관|9\.81|갤러리|식물원|전시|展|아카이브|공연|카페|베이커리|에스프레소|하우스/;
 
@@ -287,7 +291,12 @@ function insertMeals(nodes, meals, win, mode, date, pool, used, excluded) {
     const wantDinner = win.end >= 18 * 60 + 30;
 
     const place = (slot, target) => {
-        const idx = Math.max(seq[0]?.hike ? 1 : 0, gapAt(seq, win, mode, target));
+        let idx = Math.max(seq[0]?.hike ? 1 : 0, gapAt(seq, win, mode, target));
+        // 첫 장소가 멀어 도착이 점심때면, 숙소 근처에서 기다렸다 먹지 말고 첫 장소를 보고 그 근처에서 먹는다
+        if (idx === 0 && seq.length && slot === 'lunch') {
+            const s0 = simulate(seq, win, mode).entries[0];
+            if (s0 && s0.at + s0.v.stay <= LUNCH[1] + 30) idx = 1;
+        }
         const a = posBefore(seq, idx, win), b = posAfter(seq, idx, win);
         const minute = slot === 'lunch' ? 12 * 60 + 30 : 18 * 60 + 30;
         // 담은 식당 중 그 시각에 여는 곳 → 가장 덜 돌아가는 곳
@@ -365,6 +374,11 @@ export function buildItinerary(input) {
         return { start, end, from, to, first, last, hotelKey: dayHotels[i] || S.hotel };
     });
     const cap = (i) => Math.max(0, win[i].end - win[i].start);
+    // 코스 방안 순서 (그 날에 있을 때만)
+    const rankIn = (v, i) => { const o = order[v.id]; return Array.isArray(o) && o[0] === i ? o[1] : null; };
+    // 하루가 넘치는가: 끝 시각을 넘기거나 우도 마지막 배를 놓친다
+    const udoLate = (day, r) => { const t = udoLeaveAt(r.sim); return t != null && t > udoLastLeave(day.date); };
+    const tooLate = (day, r, slack = OVER_OK) => r.sim.end > day.win.end + slack || udoLate(day, r);
 
     // 1) 방문 단위로 + 날짜별 가능 여부
     const unplaced = [];
@@ -481,8 +495,7 @@ export function buildItinerary(input) {
     const suggestedBy = new Map();   // 추천 식당 id → 그 식당을 쓴 날 (여러 날에 같은 집이 나오지 않게)
     const overflow = [];
     const layout = (day) => {
-        const rankOf = (v) => { const o = order[v.id]; return Array.isArray(o) && o[0] === day.i ? o[1] : null; };
-        const nodes = orderKept(day.items.filter(x => !x.meal), day.win.from, day.win.to, rankOf);
+        const nodes = orderKept(day.items.filter(x => !x.meal), day.win.from, day.win.to, (v) => rankIn(v, day.i));
         const meals = day.items.filter(x => x.meal);
         const usedHere = new Set([...usedMeals].filter(id => !meals.some(m => m.id === id)));
         suggestedBy.forEach((d, id) => { if (d !== day.i) usedHere.add(id); });
@@ -495,11 +508,14 @@ export function buildItinerary(input) {
         let r = layout(day);
         // 넘치면 추천 → 담은 곳 중 가장 돌아가는 곳 순서로 덜어낸다 (옮긴 것·한라산은 그대로)
         let guard = 0;
-        while (r.sim.end > day.win.end + OVER_OK && guard++ < 8) {
+        while (tooLate(day, r) && guard++ < 8) {
             const movable = day.items.filter(x => !locked.has(x.id) && !x.hike && !x.meal);
-            if (!movable.length) break;
+            // 다 고정된 날이면 코스 방안 장소를 뒤에서부터 (직접 옮긴 곳·한라산은 그대로)
+            const planned = day.items.filter(x => rankIn(x, day.i) != null && !x.hike && !x.meal)
+                .sort((a, b) => rankIn(b, day.i) - rankIn(a, day.i));
+            if (!movable.length && !planned.length) break;
             const victim = [...movable].reverse().find(x => x.suggested)
-                || movable.sort((a, b) => detourOf(b, day) - detourOf(a, day))[0];
+                || (movable.length ? movable.sort((a, b) => detourOf(b, day) - detourOf(a, day))[0] : planned[0]);
             day.items.splice(day.items.indexOf(victim), 1);
             if (!victim.suggested) overflow.push(victim);
             r = layout(day);
@@ -516,13 +532,13 @@ export function buildItinerary(input) {
             day.items.push(v);
             let r = layout(day);
             // 담은 곳이 추천 장소보다 먼저: 넘치면 추천을 하나씩 비운다
-            while (r.sim.end > day.win.end + OVER_OK) {
+            while (tooLate(day, r)) {
                 const sug = [...day.items].reverse().find(x => x.suggested && !x.meal);
                 if (!sug) break;
                 day.items.splice(day.items.indexOf(sug), 1);
                 r = layout(day);
             }
-            if (r.sim.end <= day.win.end + OVER_OK) { day.r = r; ok = true; break; }
+            if (!tooLate(day, r)) { day.r = r; ok = true; break; }
             day.items = before;
             day.r = layout(day);
         }
@@ -561,7 +577,7 @@ export function buildItinerary(input) {
             day.items.push(best);
             usedIds.add(best.id);
             const r = layout(day);
-            if (r.sim.end > day.win.end) { day.items.pop(); usedIds.delete(best.id); excluded.add(best.id); continue; }
+            if (tooLate(day, r, 0)) { day.items.pop(); usedIds.delete(best.id); excluded.add(best.id); continue; }
             day.r = r;
             added++;
         }
@@ -595,6 +611,7 @@ export function buildItinerary(input) {
         if (hk) warns.push({ key: 'hike_check' });
         seq.filter(v => v.k === 'fest' && !v.pos).forEach(v => warns.push({ key: 'nopos', v }));
         if (sim.end > day.win.end + OVER_OK) warns.push({ key: 'late' });
+        if (udoLate(day, day.r)) warns.push({ key: 'udo_ferry' });
         const filled = day.filledBlock && seq.some(v => v.suggested && !v.meal) ? day.filledBlock : null;
         return { i: day.i, date: day.date, w, win: day.win, entries: sim.entries, back: sim.back, startAt: sim.startAt, end: sim.end,
             cost: c, warns, filledBlock: filled, hikeDay: !!hk };

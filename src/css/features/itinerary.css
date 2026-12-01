@@ -222,6 +222,44 @@ html[lang="en"] .pl-trip-tabs .pl-trip-tab { font-size: 0.7rem; letter-spacing: 
     color: var(--label-secondary);
 }
 
+/* 시간표 보기 */
+.ip-view-switch { display: flex; gap: 6px; }
+.ip-view-switch .pl-chip { min-height: 34px; font-size: 0.82rem; }
+.ip-tt-list { margin: 0; padding: 0; list-style: none; }
+.ip-tt-row {
+    display: grid;
+    grid-template-columns: 52px 1fr auto;
+    gap: 0 10px;
+    align-items: center;
+    padding: 8px 10px 8px 8px;
+    border-left: 4px solid var(--accent-active);
+    border-radius: 8px;
+    background: var(--fill-secondary);
+}
+.ip-tt-t { display: flex; flex-direction: column; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.ip-tt-t b { font-size: 0.92rem; font-weight: 800; color: var(--label-primary); }
+.ip-tt-t small { font-size: 0.72rem; color: var(--label-secondary); }
+.ip-tt-n { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ip-tt-n > i { flex-shrink: 0; font-size: 1.1rem; color: var(--accent-active); }
+.ip-tt-n > span { display: flex; flex-direction: column; min-width: 0; }
+.ip-tt-n b { font-size: 0.9rem; font-weight: 800; color: var(--label-primary); overflow-wrap: anywhere; line-height: 1.3; }
+.ip-tt-n small { font-size: 0.72rem; color: var(--label-secondary); overflow-wrap: anywhere; }
+.ip-tt-d { font-size: 0.74rem; font-weight: 700; color: var(--label-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ip-tt-row.ip-k-eat { border-left-color: #E8590C; background: rgba(232, 89, 12, 0.08); }
+.ip-tt-row.ip-k-eat .ip-tt-n > i { color: #E8590C; }
+.ip-tt-row.ip-k-cafe { border-left-color: #8D5524; background: rgba(141, 85, 36, 0.08); }
+.ip-tt-row.ip-k-cafe .ip-tt-n > i { color: #8D5524; }
+.ip-tt-row.ip-k-oreum, .ip-tt-row.ip-k-hike { border-left-color: #2B8A3E; background: rgba(43, 138, 62, 0.08); }
+.ip-tt-row.ip-k-oreum .ip-tt-n > i, .ip-tt-row.ip-k-hike .ip-tt-n > i { color: #2B8A3E; }
+.ip-tt-row.ip-k-fest { border-left-color: #6741D9; background: rgba(103, 65, 217, 0.08); }
+.ip-tt-row.ip-k-fest .ip-tt-n > i { color: #6741D9; }
+.ip-tt-row.is-sug .ip-tt-n b { font-weight: 700; }
+.ip-tt-edge { border-left-color: var(--separator); background: transparent; padding-top: 4px; padding-bottom: 4px; }
+.ip-tt-edge .ip-tt-n { font-size: 0.82rem; font-weight: 700; color: var(--label-secondary); }
+.ip-tt-edge .ip-tt-n > i { color: var(--label-secondary); }
+.ip-tt-leg { margin-left: 26px; padding: 3px 0 3px 36px; border-left: 2px dashed var(--separator); font-size: 0.72rem; color: var(--label-secondary); }
+.ip-tt-foot { display: flex; justify-content: flex-end; }
+
 .ip-unplaced ul { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .ip-unplaced li { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: center; font-size: 0.85rem; font-weight: 700; }
 .ip-unplaced small { grid-column: 1; font-weight: 500; color: var(--label-secondary); }

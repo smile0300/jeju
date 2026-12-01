@@ -13,6 +13,7 @@ import { setProfile, itineraryFromProfile, takePendingPlan } from './trip-profil
 const SETTINGS_KEY = 'jeju_plan_settings_v1';   // 예전 설정 (읽기만). 이제 설정은 trip-profile.js 한 곳에 쓴다
 const MOVES_KEY = 'jeju_plan_moves_v1';
 const LAST_KEY = 'jeju_plan_last_v1';
+const VIEW_KEY = 'jeju_plan_view_v1';      // 'table'(시간표, 기본) | 'detail'(자세히·수정)
 const LOCALES = { zh: 'zh-CN', ko: 'ko-KR', en: 'en-US' };
 const RAINY_POP = 50;
 
@@ -170,6 +171,54 @@ function dayHtml(day, days, locked, fmt, dayHotels = {}, isShared = false) {
     </section>`;
 }
 
+// ── 시간표 보기: 하루를 시각·장소·머무는 시간 한 줄씩 (한눈에 보기·이미지 저장용) ──
+const legIcon = (lg) => (lg.mode === 'walk' ? 'ph-person-simple-walk' : lg.mode === 'taxi' ? 'ph-taxi' : 'ph-bus');
+const ttLeg = (lg) => (!lg ? '' : `<li class="ip-tt-leg"><i class="ph-duotone ${legIcon(lg)}"></i> ${escapeHtml(tp('plan.tt.min', { m: lg.min }))}${lg.ferry ? ` <i class="ph-duotone ph-boat"></i>` : ''}</li>`);
+const ttEdge = (time, label, icon) => `<li class="ip-tt-row ip-tt-edge"><span class="ip-tt-t"><b>${clock(time)}</b></span>
+    <span class="ip-tt-n"><i class="ph-duotone ${icon}"></i> ${escapeHtml(label)}</span></li>`;
+
+function ttRow(e) {
+    const v = e.v;
+    const kind = kindOf(v);
+    const name = pick(v.name) || v.ko;
+    const tag = e.slot ? tp(`plan.${e.slot}`) : tp(`plan.kind.${kind}`);
+    const sub = [tag];
+    if (v.ko && v.ko !== name) sub.push(v.ko);
+    return `<li class="ip-tt-row ip-k-${kind}${e.slot ? ' is-meal' : ''}${v.suggested ? ' is-sug' : ''}">
+        <span class="ip-tt-t"><b>${clock(e.at)}</b><small>~${clock(e.at + v.stay)}</small></span>
+        <span class="ip-tt-n"><i class="ph-duotone ${KIND_ICON[kind] || 'ph-map-pin'}"></i>
+            <span><b>${escapeHtml(name)}</b><small>${escapeHtml(sub.join(' · '))}</small></span></span>
+        <span class="ip-tt-d">${escapeHtml(tp('plan.tt.min', { m: v.stay }))}</span>
+    </li>`;
+}
+
+function dayTableHtml(day) {
+    const wd = new Intl.DateTimeFormat(LOCALES[lang()], { weekday: 'short' }).format(day.date);
+    const fmt = new Intl.DateTimeFormat(LOCALES[lang()], { month: 'numeric', day: 'numeric' });
+    const empty = !day.entries.length;
+    const cny = lang() === 'ko' ? '' : ` (≈¥${krwToCny(day.cost.total)})`;
+    return `<section class="pl-card ip-day ip-tt" data-ip-day="${day.i}">
+        <header class="ip-day-head">
+            <div><b>${escapeHtml(tp('plan.day', { n: day.i + 1 }))}</b> <span class="ip-date">${escapeHtml(fmt.format(day.date))} ${escapeHtml(wd)}</span></div>
+            ${wxBadge(day.w)}
+        </header>
+        ${day.warns.length ? `<ul class="ip-warns">${day.warns.map(warnHtml).join('')}</ul>` : ''}
+        <ol class="ip-tt-list">
+            ${ttEdge(day.startAt, day.win.first ? tp('plan.airport_in') : tp('plan.hotel_out'), day.win.first ? 'ph-airplane-landing' : 'ph-bed')}
+            ${day.entries.map(e => ttLeg(e.leg) + ttRow(e)).join('')}
+            ${empty ? '' : ttLeg(day.back)}
+            ${empty ? '' : ttEdge(day.end, day.win.last ? tp('plan.airport_out') : tp('plan.hotel_in'), day.win.last ? 'ph-airplane-takeoff' : 'ph-bed')}
+        </ol>
+        <div class="ip-tt-foot"><span class="ip-cost">${escapeHtml(tp('plan.cost.day', { n: won(day.cost.total) }))}${escapeHtml(cny)}</span></div>
+    </section>`;
+}
+
+const viewMode = () => (store.get(VIEW_KEY, 'table') === 'detail' ? 'detail' : 'table');
+const viewSwitchHtml = (mode) => `<div class="ip-view-switch pl-chips" role="tablist">
+        ${['table', 'detail'].map(m => `<button type="button" class="pl-chip${m === mode ? ' active' : ''}" data-ip-view="${m}" role="tab" aria-selected="${m === mode}">
+            <i class="ph-duotone ${m === 'table' ? 'ph-table' : 'ph-list-bullets'}"></i> ${escapeHtml(tp(`plan.view.${m}`))}</button>`).join('')}
+    </div>`;
+
 function wishHtml(wish) {
     const chips = wish.map(w => `<span class="ip-wchip"><i class="ph-duotone ${KIND_ICON[w.k] || 'ph-map-pin'}"></i> ${escapeHtml(typeof w.name === 'string' ? w.name : (pick(w.name) || w.key))}
         <button type="button" data-ip-unwish="${escapeHtml(w.id)}" aria-label="${escapeHtml(tp('plan.remove'))}"><i class="ph-bold ph-x"></i></button></span>`).join('');
@@ -306,9 +355,10 @@ function draw(box) {
         ${shared ? '' : wishHtml(wishShown)}
         ${shared ? '' : settingsHtml(settings)}
         ${histNote}
+        ${viewSwitchHtml(viewMode())}
         <div id="ip-export-area" class="ip-export-area">
             ${totalHtml(plan.total)}
-            ${plan.days.map(d => dayHtml(d, plan.days, locked, fmt, dayHotels, !!shared)).join('')}
+            ${plan.days.map(d => (viewMode() === 'table' ? dayTableHtml(d) : dayHtml(d, plan.days, locked, fmt, dayHotels, !!shared))).join('')}
             <div class="ip-export-wm">jeju-live.com · ${escapeHtml(view.trip.fromIso)} ~ ${escapeHtml(view.trip.toIso)}</div>
         </div>
         ${unplaced}
@@ -351,6 +401,8 @@ function bindPanel(box) {
             setTimeout(redraw, 0); // 바깥 칩 핸들러가 active 표시를 바꾼 뒤 다시 그린다
             return;
         }
+        const vw = t.closest('[data-ip-view]');
+        if (vw) { store.set(VIEW_KEY, vw.dataset.ipView); redraw(); return; }
         const hike = t.closest('[data-ip-hike]');
         if (hike) {
             const id = `hike:${hike.dataset.ipHike}`;
