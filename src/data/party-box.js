@@ -12,9 +12,9 @@ export const PARTY_BASE = {
     key: 'base', price: 258, listPrice: 328, min: 3, img: IMG + 'p-base.webp',
     name: { zh: '基础派对盒', ko: '베이스 박스', en: 'Base box' },
     desc: {
-        zh: '透明礼盒 + 满满鲜花花艺（已保水）+ LED灯串 + 定制留言卡 + 迷你欢迎牌和木画架',
-        ko: '투명 기프트 박스 + 풍성한 생화 어레인지(물처리 완료) + LED 와이어 전구 + 맞춤 메시지 카드 + 미니 웰컴보드·이젤',
-        en: 'Clear gift box + a full fresh flower arrangement (water-ready) + LED fairy lights + custom message card + mini welcome board & easel',
+        zh: '透明礼盒 + 仿真花+当季鲜花绿叶混搭花艺（仿真花可带走留念）+ LED灯串 + 定制留言卡 + 迷你欢迎牌和木画架',
+        ko: '투명 기프트 박스 + 조화+제철 생화·생잎 믹스 어레인지(조화는 가져가서 소장) + LED 와이어 전구 + 맞춤 메시지 카드 + 미니 웰컴보드·이젤',
+        en: 'Clear gift box + a mix of silk flowers and seasonal fresh flowers & greens (silk flowers are yours to keep) + LED fairy lights + custom message card + mini welcome board & easel',
     },
 };
 
@@ -28,9 +28,9 @@ export const PARTY_LITE = {
         { img: IMG + 'p-couple.webp', name: { zh: '轻量氛围包', ko: '라이트 무드 팩', en: 'Light mood pack' } },
     ],
     desc: {
-        zh: '透明礼盒+迷你鲜花（约基础款一半）+LED灯串+留言卡+迷你欢迎牌 · 18寸波波球+定制字贴 · 桌旗+LED蜡烛2支+花瓣（不含红酒杯，用房间里的杯子）',
-        ko: '투명 박스+미니 생화(베이스의 약 절반)+LED 전구+메시지 카드+미니 웰컴보드 · 18인치 버블풍선+맞춤 레터링 · 테이블 러너+LED 캔들 2p+꽃잎 (와인잔 없음, 객실 잔 사용)',
-        en: 'Clear box + mini fresh flowers (about half the base box) + LED lights + message card + mini welcome board · 18" bubble balloon with lettering · table runner + 2 LED candles + petals (no wine glasses — use the room’s)',
+        zh: '透明礼盒+迷你仿真花+鲜花绿叶混搭（约基础款一半）+LED灯串+留言卡+迷你欢迎牌 · 18寸波波球+定制字贴 · 桌旗+LED蜡烛2支+花瓣（不含红酒杯，用房间里的杯子）',
+        ko: '투명 박스+미니 조화+생화·생잎 믹스(베이스의 약 절반)+LED 전구+메시지 카드+미니 웰컴보드 · 18인치 버블풍선+맞춤 레터링 · 테이블 러너+LED 캔들 2p+꽃잎 (와인잔 없음, 객실 잔 사용)',
+        en: 'Clear box + mini silk + fresh flower mix (about half the base box) + LED lights + message card + mini welcome board · 18" bubble balloon with lettering · table runner + 2 LED candles + petals (no wine glasses — use the room’s)',
     },
 };
 
@@ -40,13 +40,13 @@ export const PARTY_OPTIONS = [
       name: { zh: '透明波波球', ko: '버블풍선', en: 'Bubble balloon' },
       desc: { zh: '20寸波波球+支架+定制字贴，充好气送到', ko: '20인치 버블풍선+지지대+맞춤 레터링, 바람 넣어 배송', en: '20" balloon + stand + custom lettering, arrives inflated' } },
     // 프로포즈 팩: 레퍼런스(타 업체 ₩50만 세팅)에서 생화 어레인지 3개→베이스 박스 꽃 1개, 꽃다발 1개는 따로(bouquet),
-    // 풍선 15개→10개(하트 호일 2), 캔들 8개→5개로 줄여 ¥724(약 ₩14.5만)에 맞춤
+    // 풍선 15개→10개(하트 호일 2), 캔들 8개→5개로 줄여 ¥824(약 ₩16.5만, 꽃다발 ¥298)에 맞춤
     { key: 'propose', price: 268, min: 15, img: IMG + 'p-propose.webp',
       name: { zh: '求婚布置包', ko: '프로포즈 세팅 팩', en: 'Proposal decor kit' },
       desc: { zh: '白色纱幔3m+LED蜡烛5支+定制求婚语相框+仿真花瓣+8个气球和2个爱心铝膜球（充好氦气送到）', ko: '화이트 튤 3m+LED 캔들 5p+문구 맞춤 액자+조화 꽃잎+풍선 8개·하트 호일 2개 (헬륨 넣어 배송)', en: '3m white tulle + 5 LED candles + custom message frame + silk petals + 8 balloons & 2 heart foils (helium-filled)' } },
-    { key: 'bouquet', price: 198, min: 1, img: IMG + 'p-bouquet.webp',
+    { key: 'bouquet', price: 298, min: 1, img: IMG + 'p-bouquet.webp',
       name: { zh: '玫瑰花束11朵', ko: '장미 꽃다발 11송이', en: '11-rose bouquet' },
-      desc: { zh: '鲜切玫瑰11朵手绑花束（求婚套餐按主题配色）', ko: '생화 장미 11송이 핸드타이드 (프로포즈는 테마 색에 맞춤)', en: '11 fresh roses, hand-tied (matches the proposal theme colour)' } },
+      desc: { zh: '鲜玫瑰8朵+仿真玫瑰3朵，共11朵手绑花束（仿真玫瑰可带走留念，求婚套餐按主题配色）', ko: '생화 장미 8송이+조화 장미 3송이, 총 11송이 핸드타이드 (조화는 가져가서 소장, 프로포즈는 테마 색에 맞춤)', en: '8 fresh + 3 silk roses, 11 in total, hand-tied (silk roses are yours to keep; matches the proposal theme colour)' } },
     { key: 'couple', price: 98, min: 5, img: IMG + 'p-couple.webp',
       name: { zh: '情侣氛围包', ko: '커플 무드 팩', en: 'Couple mood pack' },
       desc: { zh: '桌旗+LED蜡烛2支+红酒杯2只+花瓣', ko: '테이블 러너+LED 캔들 2p+와인잔 2p+꽃잎', en: 'Table runner + 2 LED candles + 2 wine glasses + petals' } },
@@ -57,14 +57,33 @@ export const PARTY_OPTIONS = [
       name: { zh: '家庭派对包', ko: '가족 파티 팩', en: 'Family party pack' },
       desc: { zh: '派对帽4顶+彩旗拉花+生日蜡烛', ko: '고깔모자 4p+삼각 가랜드+생일 초', en: '4 party hats + bunting garland + birthday candles' } },
     { key: 'volume', price: 98, min: 0, img: IMG + 'p-volume.webp',
-      name: { zh: '鲜花加量', ko: '생화 볼륨업', en: 'More flowers' },
-      desc: { zh: '花量升级为1.5~2倍，更显隆重', ko: '꽃 양 1.5~2배, 더 화려하게', en: '1.5–2× the flowers for a bigger wow' } },
+      name: { zh: '花艺加量', ko: '꽃 볼륨업', en: 'More flowers' },
+      desc: { zh: '仿真花+鲜花花量升级为1.5~2倍，更显隆重', ko: '조화+생화 꽃 양 1.5~2배, 더 화려하게', en: '1.5–2× the silk + fresh flowers for a bigger wow' } },
     { key: 'photos', price: 38, min: 4, img: IMG + 'p-photos.webp',
       name: { zh: '照片冲印', ko: '추억 사진 인화', en: 'Photo prints' },
       desc: { zh: '微信发5张照片，冲印+木夹麻绳', ko: '위챗으로 사진 5장, 인화+집게·마끈', en: 'Send 5 photos on WeChat; prints + clips & twine' } },
     { key: 'cake', price: 198, min: 1, img: IMG + 'p-cake.webp',
       name: { zh: '迷你字母蛋糕', ko: '미니 레터링 케이크', en: 'Mini lettering cake' },
       desc: { zh: '济州市合作蛋糕店制作，可写字，一起送到', ko: '제주시내 제휴 케이크숍, 문구 가능, 함께 배송', en: 'Partner bakery in Jeju City, custom message, delivered together' } },
+    // 크리스마스 한정 (PARTY_XMAS.until 까지만 보이고 접수됨)
+    { key: 'xtree', price: 168, min: 1, season: true, img: IMG + 'p-xtree.webp',
+      name: { zh: '圣诞迷你树', ko: '크리스마스 미니 트리', en: 'Mini Christmas tree' },
+      desc: { zh: '45cm桌面圣诞树+LED灯+彩球+酒红丝绒大蝴蝶结', ko: '45cm 탁상 트리+LED 전구+장식볼+버건디 벨벳 리본', en: '45cm table tree + LED lights + baubles + big burgundy velvet bow' } },
+    { key: 'xdeco', price: 118, min: 4, season: true, img: IMG + 'p-xdeco.webp',
+      name: { zh: '经典红绿圣诞包', ko: '클래식 레드&그린 팩', en: 'Classic red & green pack' },
+      desc: { zh: '仿真松枝花环条+丝绒蝴蝶结3个+松果4个+LED蜡烛2支（全部摆放式）', ko: '조화 솔잎 가랜드+벨벳 리본 3개+솔방울 4개+LED 캔들 2p (모두 올려두는 방식)', en: 'Faux pine garland + 3 velvet bows + 4 pine cones + 2 LED candles (all just placed)' } },
+    { key: 'xburgundy', price: 128, min: 4, season: true, img: IMG + 'p-xburgundy.webp',
+      name: { zh: '酒红丝绒氛围包', ko: '버건디 벨벳 무드 팩', en: 'Burgundy velvet mood pack' },
+      desc: { zh: '酒红丝绒桌旗+LED蜡烛2支+红酒杯2只（系蝴蝶结）+大蝴蝶结1个', ko: '버건디 벨벳 러너+LED 캔들 2p+리본 와인잔 2p+큰 리본 1개', en: 'Burgundy velvet runner + 2 LED candles + 2 wine glasses with bows + 1 large bow' } },
+    { key: 'xgirls', price: 98, min: 1, season: true, img: IMG + 'p-xgirls.webp',
+      name: { zh: '蝴蝶结圣诞拍照包', ko: '리본 크리스마스 포토 팩', en: 'Ribbon Christmas photo pack' },
+      desc: { zh: '圣诞发箍4个（鹿角2+圣诞帽2）+珍珠发夹2个+粉色缎面大蝴蝶结2个', ko: '크리스마스 머리띠 4개(루돌프 2+산타 2)+진주 리본핀 2개+핑크 새틴 리본 2개', en: '4 Christmas headbands (2 reindeer, 2 Santa) + 2 pearl clips + 2 pink satin bows' } },
+    { key: 'xfamily', price: 98, min: 2, season: true, img: IMG + 'p-xfamily.webp',
+      name: { zh: '圣诞老人家庭包', ko: '산타 패밀리 팩', en: 'Santa family pack' },
+      desc: { zh: '圣诞帽4顶+红绿毛毡彩旗1条（摆放式，不贴墙）', ko: '산타 모자 4개+레드·그린 펠트 가랜드 1개 (벽에 붙이지 않음)', en: '4 Santa hats + 1 red & green felt bunting (no wall tape)' } },
+    { key: 'xapple', price: 38, min: 0, season: true, img: IMG + 'p-xapple.webp',
+      name: { zh: '平安夜平安果', ko: '이브 평안과 (사과 선물)', en: 'Christmas Eve peace apple' },
+      desc: { zh: '红苹果1个+礼盒+丝带+小卡片。苹果请在济州享用', ko: '빨간 사과 1개+선물 상자+리본+미니 카드. 사과는 제주에서 드세요', en: '1 red apple + gift box + ribbon + mini card. Please enjoy the apple in Jeju' } },
     // 주류는 술 종류·시세에 따라 값이 달라 고정가 없음(variable) → 합계에서 빼고 위챗으로 따로 견적
     { key: 'liquor', price: 0, variable: true, min: 0, img: IMG + 'p-sparkling.webp',
       name: { zh: '酒类（烧酒·红酒等）', ko: '주류 (소주·와인 등)', en: 'Drinks (soju, wine, etc.)' },
@@ -75,7 +94,44 @@ export const PARTY_OPTIONS = [
 ];
 
 // 누구와 — 화면 맨 위 탭. 고르면 완성 사진·추천 조합이 바뀐다. 커플은 상대가 씻는 동안(약 10분) 끝낼 수 있는 구성만
+// 크리스마스 한정 상품: 이용일이 until 까지만 보이고 접수된다
+export const PARTY_XMAS = {
+    until: '2026-12-31',
+    title: { zh: '🎄 圣诞限定', ko: '🎄 크리스마스 한정', en: '🎄 Christmas limited' },
+    lead: { zh: '使用日期截至12月31日，数量有限', ko: '이용일 12월 31일까지 · 수량 한정', en: 'For dates up to 31 Dec · limited stock' },
+    rest: { zh: '全年套餐', ko: '연중 상품', en: 'All-year sets' },
+    late: { zh: '圣诞商品的使用日期截至12月31日，请改日期或套餐。', ko: '크리스마스 상품은 12월 31일까지만 이용할 수 있어요. 날짜나 상품을 바꿔 주세요.', en: 'Christmas items are only available up to 31 Dec. Please change the date or the set.' },
+};
+/** 시즌 상품·옵션이 섞였는데 이용일이 기간 밖이면 true */
+export const xmasLate = (who, keys, date) => date > PARTY_XMAS.until
+    && (!!PARTY_COMBOS[who]?.season || PARTY_OPTIONS.some(o => o.season && keys.includes(o.key)));
+
 export const PARTY_COMBOS = {
+    // 크리스마스 한정
+    xclassic: { season: true, options: ['xtree', 'xdeco'], img: IMG + 'hero-xclassic.webp',
+        tab: { zh: '🎄 经典圣诞', ko: '🎄 클래식', en: '🎄 Classic' },
+        name: { zh: '经典红绿圣诞布置', ko: '클래식 레드&그린 크리스마스 세팅', en: 'Classic red & green Christmas set-up' },
+        scene: { zh: '窗边一棵亮灯的小树，圣诞感拉满', ko: '창가에 불 켠 작은 트리, 크리스마스 느낌 가득', en: 'A lit little tree by the window' },
+        hint: { zh: '自己布置约10分钟', ko: '직접 세팅 약 10분', en: 'About 10 min to set up' },
+        note: { zh: '基础盒的花为红白配色', ko: '베이스 박스 꽃은 레드·화이트', en: 'Base box flowers in red & white' } },
+    xcouple: { season: true, options: ['xburgundy', 'xapple'], img: IMG + 'hero-xcouple.webp',
+        tab: { zh: '🍷 平安夜情侣', ko: '🍷 커플 이브', en: '🍷 Couple Eve' },
+        name: { zh: '酒红丝绒平安夜布置', ko: '버건디 벨벳 이브 세팅', en: 'Burgundy velvet Christmas Eve set-up' },
+        scene: { zh: '两个人的平安夜，附平安果', ko: '둘만의 크리스마스이브, 평안과(사과) 선물 포함', en: 'Christmas Eve for two, with a peace apple' },
+        hint: { zh: 'TA洗澡的10分钟就能布置好', ko: '상대가 씻는 10분 안에 세팅 끝', en: 'Done in the 10 minutes they spend in the shower' },
+        note: { zh: '基础盒的花为深红白配色，酒类另选', ko: '베이스 박스 꽃은 딥레드·화이트, 술은 별도', en: 'Base box flowers in deep red & white; drinks not included' } },
+    xgirls: { season: true, options: ['balloon', 'xgirls'], img: IMG + 'hero-xgirls.webp',
+        tab: { zh: '🎀 闺蜜圣诞', ko: '🎀 우정', en: '🎀 Friends' },
+        name: { zh: '粉白蝴蝶结圣诞睡衣派对', ko: '핑크 리본 크리스마스 파자마 파티', en: 'Pink ribbon Christmas pyjama party' },
+        scene: { zh: '大蝴蝶结+圣诞发箍，出片率高', ko: '큰 리본+크리스마스 머리띠로 사진 남기기', en: 'Big bows and headbands made for photos' },
+        hint: { zh: '自己布置约5分钟，边玩边拍', ko: '직접 세팅 약 5분, 꾸미며 찍기', en: 'About 5 min — set up and shoot' },
+        note: { zh: '基础盒的花为粉白配色，睡衣不含', ko: '베이스 박스 꽃은 핑크·화이트, 잠옷은 미포함', en: 'Base box flowers in pink & white; pyjamas not included' } },
+    xfamily: { season: true, options: ['xtree', 'xfamily'], img: IMG + 'hero-xfamily.webp',
+        tab: { zh: '🎅 家庭圣诞', ko: '🎅 가족', en: '🎅 Family' },
+        name: { zh: '圣诞老人家庭派对布置', ko: '산타 패밀리 파티 세팅', en: 'Santa family party set-up' },
+        scene: { zh: '全家戴圣诞帽拍一张合影', ko: '온 가족이 산타 모자 쓰고 한 컷', en: 'A family photo in Santa hats' },
+        hint: { zh: '自己布置约6分钟', ko: '직접 세팅 약 6분', en: 'About 6 min to set up' },
+        note: { zh: '基础盒的花为红白配色，蛋糕可加购', ko: '베이스 박스 꽃은 레드·화이트, 케이크는 추가', en: 'Base box flowers in red & white; cake optional' } },
     lite: { options: [], img: IMG + 'hero-lite.webp',
             tab: { zh: '💑 情侣·轻量版', ko: '💑 커플 라이트', en: '💑 Couple Light' },
             name: { zh: '情侣纪念日布置 · 轻量版', ko: '커플 기념일 세팅 · 라이트', en: 'Couple anniversary set-up · Light' },
@@ -184,7 +240,7 @@ export const PARTY_TEXT = {
         theme_title: '选择主题色', sign: '相框求婚语', sign_ph: '例：嫁给我好吗？/ Will you marry me?',
         variable: '时价', liquor: '想要的酒', liquor_ph: '例：汉拿山烧酒2瓶、红酒1瓶（预算约¥200）', sum_liquor: '酒类', sum_liquor_v: '时价·微信报价', sum_plus: '另加酒类费用',
         how_title: '收到后怎么用？', how1: '送达：按约定放前台或门口，送到后微信通知您', how2: '布置：照盒内说明顺序摆放，约10分钟，情侣套餐趁TA洗澡就够', how3: '拍照：关大灯、开氛围灯，打卡出片', how4: '收纳：用完把装饰装回袋子，退房前收好',
-        clean: '🧹 酒店清洁提醒：请勿用胶带贴墙，蜡烛均为LED（无明火）；花瓣、气球请在退房前收回袋中，以免酒店收取额外清洁费。',
+        clean: '🧹 酒店清洁提醒：请勿用胶带贴墙，蜡烛均为LED（无明火）；花瓣、气球请在退房前收回袋中，以免酒店收取额外清洁费。仿真花可以带走，鲜花和绿叶请留在济州（入境多有限制）。',
         busy_warn: '这天代布置已约满，请换一天或选择其他收货方式',
         sum_items: '商品', sum_setup: '代布置', sum_delivery: '配送费', sum_free: '免费（满¥398）', sum_free_lite: '已含在套餐里', sum_total: '合计',
         agree: '我已了解：本商品为定制制作。D-7前全额退款 / D-4~6 退70% / D-2~3 退50% / D-1~当天不退。航班因天气取消（凭证明）可免费改期1次。',
@@ -225,7 +281,7 @@ export const PARTY_TEXT = {
         theme_title: '테마 색 고르기', sign: '액자 문구', sign_ph: '예: 나랑 결혼해 줄래? / Will you marry me?',
         variable: '가격 변동', liquor: '원하는 술', liquor_ph: '예: 한라산 소주 2병, 레드와인 1병 (예산 ¥200 정도)', sum_liquor: '주류', sum_liquor_v: '변동·위챗 견적', sum_plus: '주류 금액 별도',
         how_title: '받은 뒤에는 이렇게', how1: '도착: 약속한 대로 프런트나 문 앞에 두고 위챗으로 알려드려요', how2: '세팅: 박스 안 안내 순서대로 약 10분, 커플은 상대가 씻는 동안이면 충분', how3: '촬영: 큰 불 끄고 무드등 켜고 인생샷', how4: '정리: 다 쓰면 장식을 봉투에 다시 담아 체크아웃 전에 정리',
-        clean: '🧹 호텔 청소 안내: 벽에 테이프를 붙이지 마세요. 초는 모두 LED(불꽃 없음)예요. 꽃잎·풍선은 체크아웃 전에 봉투에 담아 주세요. 호텔 추가 청소비를 막을 수 있어요.',
+        clean: '🧹 호텔 청소 안내: 벽에 테이프를 붙이지 마세요. 초는 모두 LED(불꽃 없음)예요. 꽃잎·풍선은 체크아웃 전에 봉투에 담아 주세요. 호텔 추가 청소비를 막을 수 있어요. 조화는 가져가셔도 되고, 생화·생잎은 제주에 두고 가세요(해외 반입이 제한돼요).',
         busy_warn: '이 날은 세팅 대행이 마감됐어요. 다른 날이나 다른 받는 방법을 골라 주세요',
         sum_items: '상품', sum_setup: '세팅 대행', sum_delivery: '배송비', sum_free: '무료 (¥398 이상)', sum_free_lite: '상품가에 포함', sum_total: '합계',
         agree: '주문 제작 상품임을 확인했습니다. D-7 전액 환불 / D-4~6 70% / D-2~3 50% / D-1~당일 환불 불가. 기상 악화로 항공편 결항 시(증빙) 1회 무료 일정 변경.',
@@ -266,7 +322,7 @@ export const PARTY_TEXT = {
         theme_title: 'Pick a theme', sign: 'Frame message', sign_ph: 'e.g. Will you marry me?',
         variable: 'Market price', liquor: 'Drinks you want', liquor_ph: 'e.g. 2 bottles of Hallasan soju, 1 red wine (budget ~¥200)', sum_liquor: 'Drinks', sum_liquor_v: 'Varies · quoted on WeChat', sum_plus: 'drinks extra',
         how_title: 'After it arrives', how1: 'Delivery: left at the front desk or your door as agreed — we message you on WeChat', how2: 'Set-up: follow the guide in the box, about 10 min (fits in your partner\'s shower)', how3: 'Photos: lights off, mood lights on, shoot away', how4: 'Pack up: put the decorations back in the bag before check-out',
-        clean: '🧹 Hotel tip: no tape on the walls, all candles are LED (no flame). Bag up petals and balloons before check-out to avoid extra cleaning fees.',
+        clean: '🧹 Hotel tip: no tape on the walls, all candles are LED (no flame). Bag up petals and balloons before check-out to avoid extra cleaning fees. Take the silk flowers home; please leave fresh flowers and greens in Jeju (most countries restrict bringing them in).',
         busy_warn: 'Set-up service is fully booked that day — pick another day or another delivery method',
         sum_items: 'Items', sum_setup: 'Set-up', sum_delivery: 'Delivery', sum_free: 'Free (¥398+)', sum_free_lite: 'Included in the price', sum_total: 'Total',
         agree: 'I understand this is made to order. Full refund up to 7 days before / 70% at 4–6 days / 50% at 2–3 days / none from 1 day before. One free date change if your flight is cancelled by weather (with proof).',

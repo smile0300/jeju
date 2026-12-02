@@ -1,7 +1,7 @@
 // 기념일 파티박스 주문 (BETA) → GAS 'EventOrder' 시트 (src/js/features/party.js)
 // 허용한 값만 골라 다시 만들고, 금액은 화면이 보낸 값을 믿지 않고 여기서 같은 표(src/data/party-box.js)로 다시 계산한다.
 import { corsPreflight, jsonResponse, gasUrl } from '../../lib/gas.js';
-import { PARTY_OPTIONS, PARTY_METHODS, PARTY_SETUP, PARTY_LITE, PARTY_COMBOS, partyQuote } from '../../src/data/party-box.js';
+import { PARTY_OPTIONS, PARTY_METHODS, PARTY_SETUP, PARTY_LITE, PARTY_COMBOS, partyQuote, xmasLate } from '../../src/data/party-box.js';
 
 const OPTION_KEYS = PARTY_OPTIONS.map(o => o.key);
 const METHODS = [...PARTY_METHODS.map(m => m.key), 'setup'];
@@ -52,6 +52,7 @@ export async function onRequest({ request, env }) {
     lang: one(d.lang, ['zh', 'ko', 'en']), userAgent: text(d.userAgent, 300),
   };
   if (!row.date || !row.stayName || !row.wechatId) return jsonResponse({ result: 'error', message: 'missing' }, 400);
+  if (xmasLate(row.who, row.options, row.date)) return jsonResponse({ result: 'error', message: 'season' }, 400);
   // 주류는 시세라 금액 없이 받는다. 원하는 술은 시트 열을 늘리지 않고 요청사항 맨 앞에 붙인다
   const liquor = row.options.includes('liquor') ? text(d.liquor, 200) : '';
   if (liquor) row.note = `[주류 희망: ${liquor} · 시세 견적 필요]` + (row.note ? ' / ' + row.note : '');
@@ -72,6 +73,8 @@ export async function onRequest({ request, env }) {
   const ko = (list, key) => (list.find(x => x.key === key)?.name.ko) || '';
   row.optionsKo = row.options.map(k => ko(PARTY_OPTIONS, k)).join(', ');
   if (row.who === PARTY_LITE.key) row.optionsKo = `[커플 라이트: ${PARTY_LITE.parts.map(x => x.name.ko).join('·')}]` + (row.optionsKo ? ' + ' + row.optionsKo : '');
+  // 시즌 상품은 시트 '누구와' 이름표(GAS)에 없으므로 품목 앞에 상품명을 붙인다
+  if (PARTY_COMBOS[row.who]?.season) row.optionsKo = `[크리스마스: ${PARTY_COMBOS[row.who].name.ko}] ` + row.optionsKo;
   row.methodKo = method === 'setup' ? PARTY_SETUP.name.ko : ko(PARTY_METHODS, method);
   row.setupWayKo = row.setupWay ? ko(PARTY_SETUP.ways, row.setupWay) : '';
   Object.assign(row, { itemsCny: q.items, setupCny: q.setupFee, deliveryCny: q.delivery, totalCny: q.total, minutes: q.minutes, setupPerDay: PARTY_SETUP.perDay });
