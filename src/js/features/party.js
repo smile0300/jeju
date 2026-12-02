@@ -1,7 +1,7 @@
 import { CONFIG } from '../core/config.js';
 import {
     PARTY_BASE, PARTY_LITE, PARTY_OPTIONS, PARTY_COMBOS, PARTY_METHODS, PARTY_SETUP,
-    PARTY_TEXT, PARTY_THEMES, COUPLE_MINUTES, KRW_PER_CNY, partyQuote,
+    PARTY_TEXT, PARTY_THEMES, PARTY_XMAS, xmasLate, COUPLE_MINUTES, KRW_PER_CNY, partyQuote,
 } from '../../data/party-box.js';
 import { newBookingNo, saveBooking, bookingCardHtml, myBookingsHtml, bindBookingButtons } from '../core/my-bookings.js';
 import { tripChipsHtml } from '../core/trip-days.js';
@@ -12,6 +12,8 @@ import { tripChipsHtml } from '../core/trip-days.js';
 // 접수: /api/event → GAS 'EventOrder' 시트. 결제는 위챗에서 수동 (오픈특가 20팀 동안).
 
 const WHO = ['lite', 'couple', 'propose', 'friends', 'family'];
+const XMAS = Object.keys(PARTY_COMBOS).filter(k => PARTY_COMBOS[k].season);
+const inSeason = () => todayIso() <= PARTY_XMAS.until;
 const lang = () => (window.getLang ? window.getLang() : 'zh');
 const T = () => PARTY_TEXT[lang()] || PARTY_TEXT.zh;
 const pick = (o) => (o && (o[lang()] || o.zh)) || '';
@@ -81,7 +83,7 @@ function pkgCard(k) {
     const items = isLite(k) ? pick(PARTY_LITE.desc) : [pick(PARTY_BASE.name), ...c.options.map(o => pick(optByKey(o).name))].join(' + ');
     return `<div class="pb-hero">
         <div class="pb-hero-img">
-            <img src="${c.img}" alt="${esc(pick(c.name))}" width="960" height="720" ${k === 'couple' ? 'fetchpriority="high"' : 'loading="lazy"'}>
+            <img src="${c.img}" alt="${esc(pick(c.name))}" width="960" height="720" ${k === (inSeason() ? XMAS[0] : 'couple') ? 'fetchpriority="high"' : 'loading="lazy"'}>
             <span class="pb-sample">${esc(t.sample)}</span>
             <span class="pb-kind">${esc(pick(c.tab))}</span>
         </div>
@@ -202,7 +204,7 @@ const todayIso = () => {
 function minutesHtml(q, setup) {
     if (setup) return '';
     const t = T();
-    const over = (state.who === 'couple' || isLite()) && q.minutes > COUPLE_MINUTES;
+    const over = (state.who === 'couple' || state.who === 'xcouple' || isLite()) && q.minutes > COUPLE_MINUTES;
     return `<p class="pb-minutes${over ? ' over' : ''}">${esc((over ? t.minutes_over : '⏱ ' + t.minutes).replace('{n}', q.minutes))}</p>`;
 }
 
@@ -246,6 +248,10 @@ function step1Html() {
         <div class="pb-beta"><span class="pb-beta-tag">BETA</span><span>${esc(t.beta)}</span></div>
         <h3 class="pb-step-title">${esc(t.pkg_title)}</h3>
         <p class="pb-note pb-lead">${esc(t.kind)}</p>
+        ${inSeason() ? `<div class="pb-sub">${esc(pick(PARTY_XMAS.title))}</div>
+        <p class="pb-note pb-lead">${esc(pick(PARTY_XMAS.lead))}</p>
+        ${XMAS.map(pkgCard).join('')}
+        <div class="pb-sub">${esc(pick(PARTY_XMAS.rest))}</div>` : ''}
         ${WHO.map(pkgCard).join('')}
         <ul class="pb-points"><li>${esc(t.point1)}</li><li>${esc(t.point2)}</li><li>${esc(t.point3)}</li></ul>
         <div class="pb-sub">${esc(t.base_note)}</div>
@@ -257,7 +263,8 @@ function step1Html() {
 function step2Html() {
     const t = T();
     const inPkg = inPackage();
-    const rest = PARTY_OPTIONS.filter(o => !inPkg.includes(o.key));
+    const rest = PARTY_OPTIONS.filter(o => !inPkg.includes(o.key) && (!o.season || inSeason()))
+        .sort((a, b) => (PARTY_COMBOS[state.who].season ? (b.season ? 1 : 0) - (a.season ? 1 : 0) : 0));
     const themes = isPropose() ? `<div class="pb-sub">${esc(t.theme_title)}</div>
         <div class="pb-themes">${PARTY_THEMES.map(th => `<button type="button" class="pb-theme${state.theme === th.key ? ' on' : ''}" data-theme="${th.key}" aria-pressed="${state.theme === th.key}">
             <img src="${th.img}" alt="" width="480" height="360" loading="lazy"><span>${esc(pick(th.name))}</span></button>`).join('')}</div>` : '';
@@ -351,6 +358,7 @@ async function submit() {
     if (hasOpt('liquor')) need.push(v('pb-liquor'));
     if (need.some(x => !x)) return status(t.fill, 'error');
     if (dateBusy()) return status(t.busy_warn, 'error');
+    if (xmasLate(state.who, orderKeys(), v('pb-date'))) return status(pick(PARTY_XMAS.late), 'error');
     if (!state.agree) return status(t.agree_err, 'error');
     const bookingNo = newBookingNo('P');
 

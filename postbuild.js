@@ -61,9 +61,9 @@ const ROUTE_INTRO = {
         ko: '지역(제주시내·애월·한림·중문·서귀포·성산·우도·구좌·조천 등), 음식 종류(흑돼지·해산물·국수·국밥·향토음식·카페), 1인 가격, 키워드(1인 식사·중국어/영어 메뉴·대기 짧음·아침 식사)로 제주 식당과 카페를 찾아보세요. 제주도 지정 향토음식점·착한가격업소를 포함해 영업시간, 구글 평점, 네이버·카카오·구글 지도 링크를 함께 보여줍니다.'
     },
     'party': {
-        en: 'A self-setup party box for anniversaries, birthdays and friends’ trips in Jeju. Pick the base box with fresh flowers, LED lights and a message card, then add a bubble balloon, couple mood pack, photo props, printed photos, a welcome board, a film camera or a cake. Everything stands on its own — no tape on the walls and nothing to return — and it can wait for you at the hotel front desk before check-in or at your Airbnb door. A paid set-up service is available for one booking per day.',
-        zh: '济州纪念日、生日、闺蜜旅行用的自助派对盒。先选含鲜花、LED灯串和留言卡的基础盒，再加波波球、情侣氛围包、拍照道具、照片冲印、欢迎牌、胶片相机或蛋糕。全部可直接摆放，不粘墙、不用归还，入住前可寄存在酒店前台或送到民宿门口。另有付费代布置服务，每天限1组。',
-        ko: '제주 기념일·생일·우정여행용 셀프 파티박스입니다. 생화·LED 전구·메시지 카드가 든 베이스 박스에 버블풍선, 커플 무드 팩, 포토 소품, 사진 인화, 웰컴보드, 필름카메라, 케이크를 더할 수 있습니다. 벽에 붙이지 않고 세우는 구성이라 반납이 없고, 체크인 전 호텔 프런트나 에어비앤비 문 앞으로 받을 수 있습니다. 유료 세팅 대행은 하루 1건만 받습니다.'
+        en: 'A self-setup party box for anniversaries, birthdays and friends’ trips in Jeju. Pick the base box with silk and fresh flowers, LED lights and a message card, then add a bubble balloon, couple mood pack, photo props, printed photos, a welcome board, a film camera or a cake. Everything stands on its own — no tape on the walls and nothing to return — and it can wait for you at the hotel front desk before check-in or at your Airbnb door. A paid set-up service is available for one booking per day.',
+        zh: '济州纪念日、生日、闺蜜旅行用的自助派对盒。先选含仿真花+鲜花花艺、LED灯串和留言卡的基础盒，再加波波球、情侣氛围包、拍照道具、照片冲印、欢迎牌、胶片相机或蛋糕。全部可直接摆放，不粘墙、不用归还，入住前可寄存在酒店前台或送到民宿门口。另有付费代布置服务，每天限1组。',
+        ko: '제주 기념일·생일·우정여행용 셀프 파티박스입니다. 조화+생화·LED 전구·메시지 카드가 든 베이스 박스에 버블풍선, 커플 무드 팩, 포토 소품, 사진 인화, 웰컴보드, 필름카메라, 케이크를 더할 수 있습니다. 벽에 붙이지 않고 세우는 구성이라 반납이 없고, 체크인 전 호텔 프런트나 에어비앤비 문 앞으로 받을 수 있습니다. 유료 세팅 대행은 하루 1건만 받습니다.'
     }
 };
 
