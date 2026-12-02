@@ -495,6 +495,18 @@ i.ph-duotone.hover-scale:hover {
     font-size: 0.8rem;
     font-weight: 500;
 }
+/* 손가락으로 누르기 쉽게 (글자 크기는 그대로) */
+.footer-bottom .footer-legal-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+/* 정적 가이드 링크는 지금 언어 것만 보인다 (크롤러용으로 DOM에는 모두 남긴다) */
+html[lang="en"] .footer-bottom .footer-legal-link[hreflang^="zh"],
+html[lang="zh-CN"] .footer-bottom .footer-legal-link:not([hreflang="zh-CN"])[hreflang],
+html[lang="zh-TW"] .footer-bottom .footer-legal-link:not([hreflang="zh-Hant"])[hreflang] {
+    display: none;
+}
 .footer-legal-link.primary {
     color: var(--label-primary);
     font-weight: 700;

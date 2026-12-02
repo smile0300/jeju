@@ -10,7 +10,13 @@ export async function fetchPublicData(endpoint, params = {}) {
     const queryParams = new URLSearchParams(params).toString();
     const url = `${CONFIG.PROXY_URL}/api/public-data?endpoint=${encodeURIComponent(endpoint)}&${queryParams}`;
     
-    const res = await fetch(url);
+    // 공공데이터 서버가 가끔 500을 주거나 멈춘다: 15초 넘으면 끊고, 5xx·네트워크 오류는 한 번만 다시
+    const get = () => fetch(url, { signal: AbortSignal.timeout?.(15000) });
+    let res = await get().catch(() => null);
+    if (!res || res.status >= 500) {
+        await new Promise(r => setTimeout(r, 800));
+        res = await get();
+    }
     if (!res.ok) {
         throw new Error(`API Request Failed: ${res.status}`);
     }

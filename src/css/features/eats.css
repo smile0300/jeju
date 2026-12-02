@@ -146,7 +146,7 @@ html[lang="ko"] .eat-beta { word-break: keep-all; } /* 중국어에 keep-all을 
 .eat-name { margin: 0; font-size: 1.02rem; font-weight: 800; color: var(--label-primary); overflow-wrap: anywhere; }
 .eat-sub { font-size: 0.78rem; color: var(--label-secondary); margin-top: 2px; overflow-wrap: anywhere; }
 .eat-price { flex-shrink: 0; font-size: 0.82rem; font-weight: 800; color: #E67700; text-align: right; font-variant-numeric: tabular-nums; }
-.eat-price small { display: block; font-size: 0.68rem; font-weight: 700; color: var(--label-secondary); }
+.eat-price small { display: block; font-size: 0.7rem; font-weight: 700; color: var(--label-secondary); }
 
 /* 이름 아래 한 줄 하이라이트: 방송·순위·공식 지정 + 대표메뉴 */
 .eat-hl { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 6px 0 0; font-size: 0.82rem; line-height: 1.45; color: var(--label-primary); }
@@ -253,7 +253,7 @@ html[lang="ko"] .eat-beta { word-break: keep-all; } /* 중국어에 keep-all을 
 /* 매장 공식 사진 (16:9 자리 고정 → 늦게 떠도 밀림 없음) */
 .eat-photo { position: relative; margin: -14px -14px 12px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 16px 16px 0 0; background: var(--fill-secondary); }
 .eat-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.eat-photo-by { position: absolute; right: 8px; bottom: 8px; padding: 2px 7px; border-radius: 6px; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 0.68rem; }
+.eat-photo-by { position: absolute; right: 8px; bottom: 8px; padding: 2px 7px; border-radius: 6px; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 0.7rem; }
 
 /* ── 보강 스타일: 별칭·위안화·주의사항·대리예약·도구·지도뷰 ── */
 .eat-alias { font-size: 0.78rem; font-weight: 600; color: var(--label-secondary); margin-left: 4px; }
@@ -342,3 +342,6 @@ html[lang="ko"] .eat-beta { word-break: keep-all; } /* 중국어에 keep-all을 
 .eat-primary .eat-btn { padding-left: 4px; padding-right: 4px; font-size: 0.78rem; gap: 3px; white-space: nowrap; letter-spacing: -0.02em; }
 .eat-primary .eat-btn i { font-size: 0.95em; }
 .eat-btn-tool.on { background: #EBFBEE; border-color: #8CE99A; color: #2B8A3E; }
+
+/* small 기본 축소가 겹쳐 11px 아래로 내려가는 곳 */
+.eat-status small, .eat-ko small { font-size: 0.72rem; }

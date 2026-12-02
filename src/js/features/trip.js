@@ -83,6 +83,12 @@ function readRangeFromUrl() {
     return { from, to };
 }
 
+/** 주소에 날짜가 있는데 쓸 수 없는 값인가 (잘못된 날짜·앞뒤 바뀜·14일 초과) */
+function badRangeInUrl() {
+    const p = new URLSearchParams(window.location.search);
+    return !!(p.get('from') || p.get('to')) && !readRangeFromUrl();
+}
+
 function durationLabel(from, to) {
     const d = dayCount(from, to);
     return d === 1 ? tr('common.daytrip') : tr('common.nights', { d, n: d - 1 });
@@ -774,6 +780,8 @@ function renderPicker(root) {
             <button type="button" id="trip-view-btn" class="res-submit-btn pl-mt">${tr('trip.view')}</button>
             ${savedBtn}
         </div>`;
+
+    if (badRangeInUrl()) showStatus(root.querySelector('#trip-range-status'), tr('trip.err_link'), 'error');
 
     const input = root.querySelector('#trip-range');
     if (typeof flatpickr !== 'undefined') {

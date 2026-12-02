@@ -46,7 +46,9 @@ const udoLastLeave = (date) => { const m = date.getMonth() + 1; return (m >= 11 
 /** 하루 흐름에서 우도 마지막 장소를 떠나는 시각 (우도에 안 가면 null) */
 const udoLeaveAt = (sim) => sim.entries.reduce((t, e) => (isUdo(e.v.pos) ? Math.max(t ?? 0, e.at + e.v.stay) : t), null);
 
-const INDOOR_RE = /뮤지엄|박물관|벙커|아쿠아|미술관|9\.81|갤러리|식물원|전시|展|아카이브|공연|카페|베이커리|에스프레소|하우스/;
+const INDOOR_RE = /뮤지엄|박물관|벙커|아쿠아|미술관|9\.81|갤러리|식물원|전시|展|아카이브|공연|카페|베이커리|에스프레소|하우스|면세점|동문재래시장/;
+// 이름·종류는 실내 같아도 비 오면 못 즐기는 곳 (꽃밭·목장 카페, 야외 레이싱)
+const NOT_INDOOR = new Set(['보롬왓', '목장카페 밭디', '9.81파크 제주']);
 
 /** 코스 장소 이름 → { stop, block } (처음 나온 코스 기준) */
 const STOP_INDEX = (() => {
@@ -83,7 +85,7 @@ function festRange(f) {
 // ── 1) 담은 곳 → 방문 단위 ─────────────────────────────────────────
 function eatVisit(d, id, suggested = false) {
     const cafe = d.c === 'cafe';
-    return { id: id || `eat:${d.n}`, k: 'eat', name: { ko: d.n, zh: d.n, en: d.n }, ko: d.n, pos: d.ll || null,
+    return { id: id || `eat:${d.n}`, k: 'eat', name: { ko: d.n, zh: d.nz || d.n, en: d.ne || d.n }, ko: d.n, pos: d.ll || null,
         stay: cafe ? CAFE_STAY : MEAL_STAY, meal: !cafe, cafe, spend: eatSpend(d), indoor: true, data: d, suggested };
 }
 
@@ -94,7 +96,7 @@ function stopVisit(ko, suggested = false) {
     const cafe = s?.type === 'cafe';
     return { id: `stop:${ko}`, k: 'stop', name: s?.name || { ko, zh: ko, en: ko }, ko, pos,
         stay: s?.stayMin || 60, cafe, spend: cafe ? CAFE_SPEND : 0, fee: FEES[ko] || 0,
-        indoor: RAINY_STOPS.has(ko) || cafe || INDOOR_RE.test(ko), type: s?.type, info: s?.info, tip: s?.tip,
+        indoor: RAINY_STOPS.has(ko) || (!NOT_INDOOR.has(ko) && (cafe || INDOOR_RE.test(ko))), type: s?.type, info: s?.info, tip: s?.tip,
         sunset: hit?.key === 'sunset' && /수월봉|송악산|신창/.test(ko), suggested };
 }
 
@@ -248,6 +250,11 @@ function simulate(seq, win, mode) {
         if (n.pos) prev = n.pos;
     }
     const back = legBetween(prev, win.to, mode);
+    // 마지막 날 아무 데도 못 가는 이른 비행기: 공항에 닿을 시각에서 거꾸로 숙소를 나선다
+    if (win.last && !win.first && !entries.length) {
+        const end = win.end;
+        return { entries, back, end, startAt: Math.min(startAt, end - (back ? back.min : 0)) };
+    }
     const end = t + (back ? back.min : 0);
     return { entries, back, end, startAt };
 }
@@ -276,7 +283,8 @@ function pickMealSuggestion(pool, date, minute, a, b, used, excluded, maxDetour 
         const dt = detour(a, d.ll, b);
         if (dt > maxDetour) continue;
         if (!openAt(d, date, minute) || !openAt(d, date, minute + 45)) continue;
-        const score = dt - (d.g || 4) * 1.5 - (d.pr ? 1 : 0) - Math.min(3, (d.gr || 0) / 1500);
+        const score = dt - (d.g || 4) * 1.5 - (d.pr ? 1 : 0) - Math.min(3, (d.gr || 0) / 1500)
+            + (d.h ? 0 : 4);   // 영업시간을 모르는 곳은 뒤로
         if (score < bestScore) { bestScore = score; best = d; }
     }
     if (!best && maxDetour < 20) return pickMealSuggestion(pool, date, minute, a, b, used, excluded, 20); // 시골길이면 범위를 넓힌다
@@ -363,6 +371,8 @@ export function buildItinerary(input) {
     const base = HOTELS[S.hotel] || HOTEL_BASE;
     const hotelOf = (i) => HOTELS[dayHotels[i]] || base;
     const pool = ctx.eats || [];
+    const swaps = input.swaps || {};   // { 원래 추천 장소 ko: 바꾼 장소 ko } — '실내로 바꾸기'
+    const suggest = (ko) => stopVisit(swaps[ko] || ko, true);
 
     const win = dates.map((_, i) => {
         let start = DAY_START[pace], end = DAY_END[pace];
@@ -477,8 +487,20 @@ export function buildItinerary(input) {
         if (day.items.some(x => !x.meal) || cap(day.i) < 180) continue;
         const month = day.date.getMonth() + 1;
         const regionsUsed = new Set(days.filter(d => d !== day).flatMap(d => d.items.filter(x => x.pos).map(x => regionOf(x.pos))));
-        let key = wet(day.w) && !usedBlocks.has('rainy') ? 'rainy' : null;
-        if (!key) key = ranked.find(k => !usedBlocks.has(k) && k !== 'rainy'
+        // 비 오는 날은 실내만: 첫 비 오는 날은 실내 코스, 그다음부터는 남은 실내 장소를 가까운 것끼리 묶는다
+        if (wet(day.w)) {
+            const first = !usedBlocks.has('rainy');
+            usedBlocks.add('rainy');
+            const picks = (first ? BLOCKS.rainy.stops.map(s => s.name.ko) : indoorCluster(day, MAX_VISITS[pace]))
+                .filter(ko => !usedIds.has(`stop:${swaps[ko] || ko}`) && !excluded.has(`stop:${ko}`) && !excluded.has(`stop:${swaps[ko]}`)).slice(0, MAX_VISITS[pace]);
+            if (picks.length) {
+                day.filledBlock = 'rainy';
+                picks.forEach(ko => { const v = suggest(ko); v.swapFrom = ko; v.allowed = dates.map(() => true); usedIds.add(v.id); day.items.push(v); });
+                continue;
+            }
+        }
+        let key = null;
+        key = ranked.find(k => !usedBlocks.has(k) && k !== 'rainy'
             && (!BLOCKS[k].months || isInSeason(BLOCKS[k], month))
             && !(BLOCKS[k].transport === 'udo' && windy(day.w))
             && !regionsUsed.has(BLOCKS[k].region)) || ranked.find(k => !usedBlocks.has(k) && k !== 'rainy');
@@ -487,7 +509,29 @@ export function buildItinerary(input) {
         day.filledBlock = key;
         const room = MAX_VISITS[pace];
         BLOCKS[key].stops.filter(s => !usedIds.has(`stop:${s.name.ko}`) && !excluded.has(`stop:${s.name.ko}`)).slice(0, room)
-            .forEach(s => { const v = stopVisit(s.name.ko, true); v.allowed = dates.map(() => true); usedIds.add(v.id); day.items.push(v); });
+            .forEach(s => { const v = suggest(s.name.ko); if (usedIds.has(v.id)) return; v.swapFrom = s.name.ko; v.allowed = dates.map(() => true); usedIds.add(v.id); day.items.push(v); });
+    }
+
+    /** 아직 안 쓴 실내 장소 중 서로·숙소와 가까운 것부터 n곳 (카페는 하루 하나) */
+    function indoorCluster(day, n) {
+        const out = [];
+        let cur = day.win.from, cafe = 0;
+        const month = day.date.getMonth() + 1;
+        const cand = [...STOP_INDEX.entries()].filter(([ko, h]) => STOP_POS[ko] && !usedIds.has(`stop:${ko}`) && !excluded.has(`stop:${ko}`)
+            && !isUdo(STOP_POS[ko]) && (!h.block.months || isInSeason(h.block, month)) && stopVisit(ko).indoor);
+        while (out.length < n) {
+            let best = null, bestD = Infinity;
+            for (const [ko] of cand) {
+                if (out.includes(ko) || (stopVisit(ko).cafe && cafe)) continue;
+                const d = legCost(cur, STOP_POS[ko]) + legCost(STOP_POS[ko], day.win.to) * 0.3;
+                if (d < bestD) { bestD = d; best = ko; }
+            }
+            if (!best) break;
+            out.push(best);
+            if (stopVisit(best).cafe) cafe++;
+            cur = STOP_POS[best];
+        }
+        return out;
     }
 
     // 3~5) 날마다 순서·식사·시간
@@ -610,7 +654,7 @@ export function buildItinerary(input) {
         if (hk?.reserve) warns.push({ key: 'hike_reserve' });
         if (hk) warns.push({ key: 'hike_check' });
         seq.filter(v => v.k === 'fest' && !v.pos).forEach(v => warns.push({ key: 'nopos', v }));
-        if (sim.end > day.win.end + OVER_OK) warns.push({ key: 'late' });
+        if (seq.length && sim.end > day.win.end + OVER_OK) warns.push({ key: 'late' });
         if (udoLate(day, day.r)) warns.push({ key: 'udo_ferry' });
         const filled = day.filledBlock && seq.some(v => v.suggested && !v.meal) ? day.filledBlock : null;
         return { i: day.i, date: day.date, w, win: day.win, entries: sim.entries, back: sim.back, startAt: sim.startAt, end: sim.end,
@@ -638,4 +682,21 @@ export function regionOf([lat, lng]) {
     if (lat < 33.3) return 'south';
     if (lat > 33.45) return 'north';
     return 'mid';
+}
+
+/** 실외 장소 대신 갈 실내 장소 후보 (그 자리 앞뒤로 덜 돌아가는 순). extra: 원래보다 더/덜 걸리는 이동(분) */
+export function indoorAlternatives(day, entryIdx, usedKos, mode, n = 3) {
+    const es = day.entries;
+    const before = es.slice(0, entryIdx).reverse().find(e => e.v.pos)?.v.pos || day.win.from;
+    const after = es.slice(entryIdx + 1).find(e => e.v.pos)?.v.pos || day.win.to;
+    const cur = es[entryIdx].v;
+    const mins = (p) => (p ? (legBetween(before, p, mode)?.min || 0) + (legBetween(p, after, mode)?.min || 0) : 0);
+    const base = mins(cur.pos);
+    const month = day.date.getMonth() + 1;
+    return [...STOP_INDEX.entries()]
+        .filter(([ko, h]) => STOP_POS[ko] && !usedKos.has(ko) && !isUdo(STOP_POS[ko]) && (!h.block.months || isInSeason(h.block, month)))
+        .map(([ko]) => stopVisit(ko, true))
+        .filter(v => v.indoor && v.stay <= cur.stay + 60)
+        .map(v => ({ v, extra: mins(v.pos) - base }))
+        .sort((a, b) => a.extra - b.extra).slice(0, n);
 }

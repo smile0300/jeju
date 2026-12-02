@@ -318,7 +318,7 @@ const HOUR_WORDS = {
         ['월요일', 'Mon'], ['화요일', 'Tue'], ['수요일', 'Wed'], ['목요일', 'Thu'], ['금요일', 'Fri'], ['토요일', 'Sat'], ['일요일', 'Sun'],
         ['월', 'Mon'], ['화', 'Tue'], ['수', 'Wed'], ['목', 'Thu'], ['금', 'Fri'], ['토', 'Sat'], ['일', 'Sun'], ['주', 'wk']],
 };
-function trHours(s) {
+export function trHours(s) {
     if (!s || lang() === 'ko') return s;
     const words = HOUR_WORDS[lang()] || HOUR_WORDS.zh;
     let out = s;

@@ -49,7 +49,7 @@ const COVER_BY_STOP = Object.fromEntries(Object.values(COVERS).map(c => [c.stop,
 const MAX_SLICES = 4;
 
 /** 장소 사진 주소 (코스 표지 사진 → 장소 사진 순). 없으면 null */
-const photoOf = (nameKo) => COVER_BY_STOP[nameKo] || (STOP_PHOTOS[nameKo] ? `/img/places/${STOP_PHOTOS[nameKo]}` : null);
+export const photoOf = (nameKo) => COVER_BY_STOP[nameKo] || (STOP_PHOTOS[nameKo] ? `/img/places/${STOP_PHOTOS[nameKo]}` : null);
 
 /** 순서를 지키며 고르게 n개 고르기 */
 function spread(list, n) {

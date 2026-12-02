@@ -446,6 +446,17 @@ const FESTIVAL_TRANSLATIONS = {
 };
 
 const FESTIVAL_TRANSLATIONS_EN = {
+    '[9.81파크 제주] GROC 2026 챔피언십 파이널': '[9.81 Park Jeju] GROC 2026 Championship Final',
+    '[9.81파크x밀리의서재] 제주에 온 밀리': '[9.81 Park × Millie] Millie Comes to Jeju',
+    '제주해녀문화 유네스코 인류무형문화유산 등재 10주년 기념 특별전 <아득한 흑백의 얼굴들, 나의 어머니 제주해녀>': 'Jeju Haenyeo: 10th Anniversary of UNESCO Intangible Heritage Listing — Special Exhibition',
+    '나우다제주 × 김녕미로공원 특별 이벤트': 'Nauda Jeju × Gimnyeong Maze Park Special Event',
+    '2026 김만덕기념관 기획전 <김만덕, 기록이 되다 - 김만덕을 기록한 사람들>': 'Kim Man-deok Memorial Hall 2026 Exhibition: Kim Man-deok on Record',
+    '료지 이케다 개인전': 'Ryoji Ikeda Solo Exhibition',
+    '이중섭 아카이브 전시 5부: 1956-1986년': 'Lee Jung-seop Archive Exhibition Part 5: 1956–1986',
+    '제주 문섬 바다를 찾아온 손님': 'Visitors to the Sea of Munseom, Jeju',
+    '2026 산지천갤러리 김수남관 상설전 《꿈과 현상: 『한국의 굿』 1983-1993》': 'Sanjicheon Gallery Kim Soo-nam Hall: Dream and Phenomenon — Korean Gut, 1983–1993',
+    '동문모텔II 기획전: 여럿 오늘': 'Dongmun Motel II Exhibition: Many Todays',
+    '이타미 준 <미묘하게 열린 어둠 안에서>': 'Itami Jun: In the Subtly Opened Darkness',
     '한라수목원과 함께하는 주말 자연생태체험 프로그램': 'Weekend Ecology Program in Halla Arboretum',
     '2026년 기상기후 사진 전시회': '2026 Weather & Climate Photo Exhibition',
     '2026 블키의 모찌공방': '2026 Blki\'s Mochi Atelier',

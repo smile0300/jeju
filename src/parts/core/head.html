@@ -1,13 +1,13 @@
 <!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-PH989GKL');</script>
+<script>window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+/* 추적 스크립트는 화면이 다 뜬 뒤에 받는다. 중국 본토 시간대는 구글이 막히거나 느려 더 늦게 (이벤트는 dataLayer에 쌓였다가 나중에 보내진다) */
+(function(){var cn=false;try{cn=/^Asia\/(Shanghai|Urumqi|Chongqing|Harbin)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)}catch(e){}
+function add(u){var j=document.createElement('script');j.async=true;j.src=u;document.head.appendChild(j)}
+function go(){setTimeout(function(){add('https://www.googletagmanager.com/gtm.js?id=GTM-PH989GKL');add('https://www.googletagmanager.com/gtag/js?id=G-Z9BZ11GZQ1')},cn?5000:500)}
+if(document.readyState==='complete')go();else window.addEventListener('load',go)})();</script>
 <!-- End Google Tag Manager -->
 
     <!-- Google Analytics (GA4) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z9BZ11GZQ1"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
@@ -31,6 +31,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Jeju Live">
+    <link rel="icon" type="image/png" href="/img/icon-192.png">
     <link rel="apple-touch-icon" href="/img/icon-192.png">
 
     <!-- ═══ SEO: Primary Meta ═══ -->
