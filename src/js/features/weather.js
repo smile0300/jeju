@@ -760,8 +760,8 @@ export function updateHourlyWeather(locKey) {
     <div class="hourly-wrapper">
         <div class="hourly-legend">
             <div class="h-top-section h-legend-top" style="position: relative;">
-                <span class="h-date" style="position: absolute; top: -4px; left: 50%; transform: translateX(-50%); font-size:0.65rem; font-weight:800; color:#adb5bd; white-space: nowrap;">${window.t('weather.hourly.date')}</span>
-                <span class="h-time" style="font-size:0.65rem; font-weight:800; color:#adb5bd;">${window.t('weather.hourly.time')}</span>
+                <span class="h-date" style="position: absolute; top: -4px; left: 50%; transform: translateX(-50%); font-size:0.7rem; font-weight:800; color:#adb5bd; white-space: nowrap;">${window.t('weather.hourly.date')}</span>
+                <span class="h-time" style="font-size:0.7rem; font-weight:800; color:#adb5bd;">${window.t('weather.hourly.time')}</span>
                 <span class="h-icon" style="visibility:hidden;">-</span>
                 <span class="h-pop" style="visibility:hidden; margin-top: 5px;">-</span>
             </div>
@@ -774,7 +774,7 @@ export function updateHourlyWeather(locKey) {
         </div>
         <div class="hourly-table" style="position: relative;">
             <div class="h-date-sticky-wrap" style="position: sticky; left: 8px; top: 6px; z-index: 151; width: 0; height: 0; overflow: visible;">
-                <div class="h-sticky-date-bar" id="h-sticky-date-${locKey}" style="position: absolute; left: 0; top: 0; width: max-content; background: transparent; padding: 3px 0; border: none; box-shadow: none; font-size: 0.68rem; font-weight: 800; color: #1971c2; pointer-events: none; white-space: nowrap;">-.- -</div>
+                <div class="h-sticky-date-bar" id="h-sticky-date-${locKey}" style="position: absolute; left: 0; top: 0; width: max-content; background: transparent; padding: 3px 0; border: none; box-shadow: none; font-size: 0.7rem; font-weight: 800; color: #1971c2; pointer-events: none; white-space: nowrap;">-.- -</div>
             </div>`;
 
     let lastYmd = null;
