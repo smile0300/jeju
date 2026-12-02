@@ -39,6 +39,14 @@ export const PARTY_OPTIONS = [
     { key: 'balloon', price: 128, min: 1, lettering: true, img: IMG + 'p-balloon.webp',
       name: { zh: '透明波波球', ko: '버블풍선', en: 'Bubble balloon' },
       desc: { zh: '20寸波波球+支架+定制字贴，充好气送到', ko: '20인치 버블풍선+지지대+맞춤 레터링, 바람 넣어 배송', en: '20" balloon + stand + custom lettering, arrives inflated' } },
+    // 프로포즈 팩: 레퍼런스(타 업체 ₩50만 세팅)에서 생화 어레인지 3개→베이스 박스 꽃 1개, 꽃다발 1개는 따로(bouquet),
+    // 풍선 15개→10개(하트 호일 2), 캔들 8개→5개로 줄여 ¥724(약 ₩14.5만)에 맞춤
+    { key: 'propose', price: 268, min: 15, img: IMG + 'p-propose.webp',
+      name: { zh: '求婚布置包', ko: '프로포즈 세팅 팩', en: 'Proposal decor kit' },
+      desc: { zh: '白色纱幔3m+LED蜡烛5支+定制求婚语相框+仿真花瓣+8个气球和2个爱心铝膜球（充好氦气送到）', ko: '화이트 튤 3m+LED 캔들 5p+문구 맞춤 액자+조화 꽃잎+풍선 8개·하트 호일 2개 (헬륨 넣어 배송)', en: '3m white tulle + 5 LED candles + custom message frame + silk petals + 8 balloons & 2 heart foils (helium-filled)' } },
+    { key: 'bouquet', price: 198, min: 1, img: IMG + 'p-bouquet.webp',
+      name: { zh: '玫瑰花束11朵', ko: '장미 꽃다발 11송이', en: '11-rose bouquet' },
+      desc: { zh: '鲜切玫瑰11朵手绑花束（求婚套餐按主题配色）', ko: '생화 장미 11송이 핸드타이드 (프로포즈는 테마 색에 맞춤)', en: '11 fresh roses, hand-tied (matches the proposal theme colour)' } },
     { key: 'couple', price: 98, min: 5, img: IMG + 'p-couple.webp',
       name: { zh: '情侣氛围包', ko: '커플 무드 팩', en: 'Couple mood pack' },
       desc: { zh: '桌旗+LED蜡烛2支+红酒杯2只+花瓣', ko: '테이블 러너+LED 캔들 2p+와인잔 2p+꽃잎', en: 'Table runner + 2 LED candles + 2 wine glasses + petals' } },
@@ -68,17 +76,23 @@ export const PARTY_OPTIONS = [
 
 // 누구와 — 화면 맨 위 탭. 고르면 완성 사진·추천 조합이 바뀐다. 커플은 상대가 씻는 동안(약 10분) 끝낼 수 있는 구성만
 export const PARTY_COMBOS = {
-    lite: { options: [], img: IMG + 'hero-couple.webp',
+    lite: { options: [], img: IMG + 'hero-lite.webp',
             tab: { zh: '💑 情侣·轻量版', ko: '💑 커플 라이트', en: '💑 Couple Light' },
             name: { zh: '情侣纪念日布置 · 轻量版', ko: '커플 기념일 세팅 · 라이트', en: 'Couple anniversary set-up · Light' },
             scene: { zh: '预算不多也能给TA一个小惊喜', ko: '부담 없는 가격으로 작은 서프라이즈', en: 'A small surprise on a smaller budget' },
             hint: { zh: 'TA洗澡的10分钟就能布置好', ko: '상대가 씻는 10분 안에 세팅 끝', en: 'Done in the 10 minutes they spend in the shower' },
-            note: { zh: '图为豪华版示意：轻量版花量约一半、气球18寸、不含红酒杯', ko: '사진은 프리미엄 예시예요. 라이트는 꽃 양 절반·18인치 풍선·와인잔 없음', en: 'Photo shows the full set. Light has about half the flowers, an 18" balloon and no wine glasses' } },
+            note: { zh: '和情侣款相比：花量约一半、气球18寸、不含红酒杯', ko: '커플 세트보다 꽃 양 절반·18인치 풍선·와인잔 없음', en: 'Vs. the Couple set: about half the flowers, an 18" balloon, no wine glasses' } },
     couple: { options: ['balloon', 'couple'], img: IMG + 'hero-couple.webp',
               tab: { zh: '💑 情侣', ko: '💑 커플', en: '💑 Couple' },
               name: { zh: '情侣纪念日布置', ko: '커플 기념일 세팅', en: 'Couple anniversary set-up' },
               scene: { zh: '1周年·纪念日·求婚·生日惊喜', ko: '1주년·기념일·프로포즈·생일 서프라이즈', en: 'Anniversaries, proposals, birthday surprises' },
               hint: { zh: 'TA洗澡的10分钟就能布置好', ko: '상대가 씻는 10분 안에 세팅 끝', en: 'Done in the 10 minutes they spend in the shower' } },
+    propose: { options: ['propose', 'bouquet'], img: IMG + 'hero-propose.webp',
+               tab: { zh: '💍 求婚', ko: '💍 프로포즈', en: '💍 Proposal' },
+               name: { zh: '求婚布置', ko: '프로포즈 세팅', en: 'Proposal set-up' },
+               scene: { zh: '在济州酒店房间说出「嫁给我好吗」', ko: '제주 호텔 객실에서 "나랑 결혼해 줄래?"', en: '"Will you marry me?" in your Jeju hotel room' },
+               hint: { zh: '自己布置约20分钟，推荐加代布置', ko: '직접 세팅 약 20분, 세팅 대행 추천', en: 'About 20 min to set up yourself — set-up service recommended' },
+               note: { zh: '红玫瑰 / 奶油黄 两种主题可选', ko: '레드 로즈 / 크림 옐로 테마 중 선택', en: 'Red rose or cream-yellow theme' } },
     friends: { options: ['balloon', 'friends', 'photos'], img: IMG + 'hero-friends.webp',
                tab: { zh: '👯 闺蜜', ko: '👯 우정', en: '👯 Friends' },
                name: { zh: '闺蜜旅行派对布置', ko: '우정여행 파티 세팅', en: 'Friends trip party set-up' },
@@ -90,6 +104,11 @@ export const PARTY_COMBOS = {
               scene: { zh: '爸妈生日·宝宝生日·家庭旅行纪念', ko: '부모님 생일·아이 생일·가족여행 기념', en: "Parents' or kids' birthdays on a family trip" },
               hint: { zh: '蛋糕和派对帽一起送到房间', ko: '케이크·고깔모자까지 한 번에 배송', en: 'Cake and party hats arrive together' } },
 };
+// 프로포즈 테마 색 (꽃·풍선 색이 바뀜, 가격 같음)
+export const PARTY_THEMES = [
+    { key: 'red', img: IMG + 'hero-propose.webp', name: { zh: '🌹 红玫瑰', ko: '🌹 레드 로즈', en: '🌹 Red rose' } },
+    { key: 'cream', img: IMG + 'hero-propose-yellow.webp', name: { zh: '🌼 奶油黄', ko: '🌼 크림 옐로', en: '🌼 Cream yellow' } },
+];
 export const COUPLE_MINUTES = 10; // 커플: 이 시간을 넘으면 화면에서 경고
 
 // 배송 (제주시내만). ¥398 이상 무료
@@ -162,6 +181,7 @@ export const PARTY_TEXT = {
         card: '留言卡内容', card_ph: '想写在卡片上的话（中文可以）',
         lettering: '波波球字贴', lettering_ph: '例：HAPPY 1st ANNIVERSARY',
         note: '其他要求', note_ph: '颜色偏好、过敏、特殊情况等',
+        theme_title: '选择主题色', sign: '相框求婚语', sign_ph: '例：嫁给我好吗？/ Will you marry me?',
         variable: '时价', liquor: '想要的酒', liquor_ph: '例：汉拿山烧酒2瓶、红酒1瓶（预算约¥200）', sum_liquor: '酒类', sum_liquor_v: '时价·微信报价', sum_plus: '另加酒类费用',
         how_title: '收到后怎么用？', how1: '送达：按约定放前台或门口，送到后微信通知您', how2: '布置：照盒内说明顺序摆放，约10分钟，情侣套餐趁TA洗澡就够', how3: '拍照：关大灯、开氛围灯，打卡出片', how4: '收纳：用完把装饰装回袋子，退房前收好',
         clean: '🧹 酒店清洁提醒：请勿用胶带贴墙，蜡烛均为LED（无明火）；花瓣、气球请在退房前收回袋中，以免酒店收取额外清洁费。',
@@ -202,6 +222,7 @@ export const PARTY_TEXT = {
         card: '메시지 카드 문구', card_ph: '카드에 쓸 말',
         lettering: '풍선 레터링', lettering_ph: '예: HAPPY 1st ANNIVERSARY',
         note: '요청사항', note_ph: '색상 취향, 알레르기, 특별한 상황 등',
+        theme_title: '테마 색 고르기', sign: '액자 문구', sign_ph: '예: 나랑 결혼해 줄래? / Will you marry me?',
         variable: '가격 변동', liquor: '원하는 술', liquor_ph: '예: 한라산 소주 2병, 레드와인 1병 (예산 ¥200 정도)', sum_liquor: '주류', sum_liquor_v: '변동·위챗 견적', sum_plus: '주류 금액 별도',
         how_title: '받은 뒤에는 이렇게', how1: '도착: 약속한 대로 프런트나 문 앞에 두고 위챗으로 알려드려요', how2: '세팅: 박스 안 안내 순서대로 약 10분, 커플은 상대가 씻는 동안이면 충분', how3: '촬영: 큰 불 끄고 무드등 켜고 인생샷', how4: '정리: 다 쓰면 장식을 봉투에 다시 담아 체크아웃 전에 정리',
         clean: '🧹 호텔 청소 안내: 벽에 테이프를 붙이지 마세요. 초는 모두 LED(불꽃 없음)예요. 꽃잎·풍선은 체크아웃 전에 봉투에 담아 주세요. 호텔 추가 청소비를 막을 수 있어요.',
@@ -242,6 +263,7 @@ export const PARTY_TEXT = {
         card: 'Message card', card_ph: 'What should the card say?',
         lettering: 'Balloon lettering', lettering_ph: 'e.g. HAPPY 1st ANNIVERSARY',
         note: 'Other requests', note_ph: 'Colours, allergies, anything special',
+        theme_title: 'Pick a theme', sign: 'Frame message', sign_ph: 'e.g. Will you marry me?',
         variable: 'Market price', liquor: 'Drinks you want', liquor_ph: 'e.g. 2 bottles of Hallasan soju, 1 red wine (budget ~¥200)', sum_liquor: 'Drinks', sum_liquor_v: 'Varies · quoted on WeChat', sum_plus: 'drinks extra',
         how_title: 'After it arrives', how1: 'Delivery: left at the front desk or your door as agreed — we message you on WeChat', how2: 'Set-up: follow the guide in the box, about 10 min (fits in your partner\'s shower)', how3: 'Photos: lights off, mood lights on, shoot away', how4: 'Pack up: put the decorations back in the bag before check-out',
         clean: '🧹 Hotel tip: no tape on the walls, all candles are LED (no flame). Bag up petals and balloons before check-out to avoid extra cleaning fees.',

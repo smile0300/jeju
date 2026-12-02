@@ -780,7 +780,7 @@ var EVENT_HEADERS = [
   '접수시각', '진행', '이용일', '체크인', '받는방법', '입실방식', '누구와', '숙소유형', '숙소명', '주소', '예약자', '위챗ID', '서프라이즈',
   '옵션', '상품(¥)', '세팅비(¥)', '배송비(¥)', '합계(¥)', '셀프세팅분', '카드문구', '레터링', '요청사항', '언어', '메모', 'UserAgent'
 ];
-var EVENT_WHO_KO = { couple: '커플', friends: '우정', family: '가족', other: '기타' };
+var EVENT_WHO_KO = { couple: '커플', lite: '커플 라이트', propose: '프로포즈', friends: '우정', family: '가족', other: '기타' };
 var EVENT_STAY_KO = { hotel: '호텔', airbnb: '에어비앤비·민박', other: '기타' };
 
 function eventDay_(v) {

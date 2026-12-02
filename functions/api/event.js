@@ -55,6 +55,12 @@ export async function onRequest({ request, env }) {
   // 주류는 시세라 금액 없이 받는다. 원하는 술은 시트 열을 늘리지 않고 요청사항 맨 앞에 붙인다
   const liquor = row.options.includes('liquor') ? text(d.liquor, 200) : '';
   if (liquor) row.note = `[주류 희망: ${liquor} · 시세 견적 필요]` + (row.note ? ' / ' + row.note : '');
+  // 프로포즈: 테마 색·액자 문구도 시트 열을 늘리지 않고 요청사항 앞에
+  if (row.options.includes('propose')) {
+    const theme = one(d.theme, ['red', 'cream']) === 'cream' ? '크림 옐로' : '레드 로즈';
+    const sign = text(d.sign, 60);
+    row.note = `[프로포즈 테마: ${theme}${sign ? ' · 액자 문구: ' + sign : ''}]` + (row.note ? ' ' + row.note : '');
+  }
   // 화면이 만든 예약번호(위챗 문의 때 찾는 용도)를 요청사항 맨 앞에
   const bookingNo = /^P\d{4}-\d{4}$/.test(String(d.bookingNo || '')) ? String(d.bookingNo) : '';
   if (bookingNo) row.note = `[${bookingNo}]` + (row.note ? ' ' + row.note : '');

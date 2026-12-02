@@ -1,7 +1,7 @@
 import { CONFIG } from '../core/config.js';
 import {
     PARTY_BASE, PARTY_LITE, PARTY_OPTIONS, PARTY_COMBOS, PARTY_METHODS, PARTY_SETUP,
-    PARTY_TEXT, COUPLE_MINUTES, KRW_PER_CNY, partyQuote,
+    PARTY_TEXT, PARTY_THEMES, COUPLE_MINUTES, KRW_PER_CNY, partyQuote,
 } from '../../data/party-box.js';
 import { newBookingNo, saveBooking, bookingCardHtml, myBookingsHtml, bindBookingButtons } from '../core/my-bookings.js';
 import { tripChipsHtml } from '../core/trip-days.js';
@@ -11,7 +11,7 @@ import { tripChipsHtml } from '../core/trip-days.js';
 // 금액은 위안화(위챗 결제). 한국어 화면에만 원화 환산을 작게 덧붙인다.
 // 접수: /api/event → GAS 'EventOrder' 시트. 결제는 위챗에서 수동 (오픈특가 20팀 동안).
 
-const WHO = ['lite', 'couple', 'friends', 'family'];
+const WHO = ['lite', 'couple', 'propose', 'friends', 'family'];
 const lang = () => (window.getLang ? window.getLang() : 'zh');
 const T = () => PARTY_TEXT[lang()] || PARTY_TEXT.zh;
 const pick = (o) => (o && (o[lang()] || o.zh)) || '';
@@ -22,6 +22,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 const state = {
     step: 1,                  // 1 상품 · 2 추가 물품 · 3 예약 정보
     who: 'couple',
+    theme: 'red',             // 프로포즈 테마 (red | cream)
     extras: new Set(),        // 상품에 없는 추가 물품만
     method: 'front',          // front | door | hand | setup
     setupWay: 'cardkey',
@@ -56,6 +57,10 @@ const isLite = (who = state.who) => who === PARTY_LITE.key;
 const inPackage = (who = state.who) => (isLite(who) ? PARTY_LITE.excludes : PARTY_COMBOS[who].options);
 const hasBalloon = () => isLite() || hasOpt('balloon');
 const quote = (setup = false) => partyQuote(orderKeys(), setup, state.who);
+const isPropose = () => hasOpt('propose');
+const themeOf = () => PARTY_THEMES.find(x => x.key === state.theme) || PARTY_THEMES[0];
+/** 프로포즈는 고른 테마 사진으로 */
+const comboImg = (k = state.who) => (k === 'propose' ? themeOf().img : PARTY_COMBOS[k].img);
 
 function stepperHtml() {
     const t = T();
@@ -100,7 +105,7 @@ function pickedBar(withExtras) {
     const c = PARTY_COMBOS[state.who];
     const extra = [...state.extras].map(k => pick(optByKey(k).name));
     return `<div class="pb-picked">
-        <img src="${c.img}" alt="" width="96" height="72">
+        <img src="${comboImg()}" alt="" width="96" height="72">
         <div class="pb-picked-body">
             <span class="pb-picked-kind">${esc(pick(c.tab))}</span>
             <b>${esc(pick(c.name))}</b>
@@ -253,7 +258,11 @@ function step2Html() {
     const t = T();
     const inPkg = inPackage();
     const rest = PARTY_OPTIONS.filter(o => !inPkg.includes(o.key));
+    const themes = isPropose() ? `<div class="pb-sub">${esc(t.theme_title)}</div>
+        <div class="pb-themes">${PARTY_THEMES.map(th => `<button type="button" class="pb-theme${state.theme === th.key ? ' on' : ''}" data-theme="${th.key}" aria-pressed="${state.theme === th.key}">
+            <img src="${th.img}" alt="" width="480" height="360" loading="lazy"><span>${esc(pick(th.name))}</span></button>`).join('')}</div>` : '';
     return `${pickedBar(false)}
+        ${themes}
         ${includedHtml()}
         <h3 class="pb-step-title">${esc(t.add_title)}</h3>
         <p class="pb-note pb-lead">${esc(t.add_sub)}</p>
@@ -289,6 +298,7 @@ function step3Html() {
             ${field('pb-card', t.card, { ph: t.card_ph, area: true })}
             ${hasBalloon() ? field('pb-letter', t.lettering, { ph: t.lettering_ph }) : ''}
             ${hasOpt('liquor') ? field('pb-liquor', t.liquor, { ph: t.liquor_ph, required: true }) : ''}
+            ${isPropose() ? field('pb-sign', t.sign, { ph: t.sign_ph }) : ''}
             ${field('pb-note', t.note, { ph: t.note_ph, area: true })}
 
             <div id="pb-summary" class="pb-summary">${summaryHtml()}</div>
@@ -365,6 +375,7 @@ async function submit() {
                 wechatId: v('pb-wechat'), surprise: state.surprise,
                 card: v('pb-card'), lettering: hasBalloon() ? v('pb-letter') : '', note: v('pb-note'),
                 liquor: hasOpt('liquor') ? v('pb-liquor') : '',
+                theme: isPropose() ? state.theme : '', sign: isPropose() ? v('pb-sign') : '',
                 lang: lang(),
                 userAgent: navigator.userAgent,
             }),
@@ -379,8 +390,8 @@ async function submit() {
             const booking = {
                 no: bookingNo, kind: 'party', type: t.title,
                 date: v('pb-date'), time: v('pb-checkin'), stay: v('pb-stay'), booker: v('pb-booker'), wechat: v('pb-wechat'),
-                item: names(lang()) + (method ? ` · ${pick(method)}` : ''),
-                ko: { type: '기념일 파티박스', item: names('ko') + (method ? ` · ${method.ko}` : '') },
+                item: names(lang()) + (isPropose() ? ` · ${pick(themeOf().name)}` : '') + (method ? ` · ${pick(method)}` : ''),
+                ko: { type: '기념일 파티박스', item: names('ko') + (isPropose() ? ` · ${themeOf().name.ko}` : '') + (method ? ` · ${method.ko}` : '') },
             };
             saveBooking(booking);
             const qr = document.getElementById('pb-qr');
@@ -393,7 +404,7 @@ async function submit() {
             }
             state.fields = {};
             state.agree = false;
-            ['pb-date', 'pb-checkin', 'pb-stay', 'pb-addr', 'pb-booker', 'pb-wechat', 'pb-card', 'pb-letter', 'pb-liquor', 'pb-note'].forEach(id => {
+            ['pb-date', 'pb-checkin', 'pb-stay', 'pb-addr', 'pb-booker', 'pb-wechat', 'pb-card', 'pb-letter', 'pb-liquor', 'pb-sign', 'pb-note'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.value = '';
             });
@@ -435,6 +446,8 @@ function bind() {
         }
         const go = e.target.closest('[data-go]');
         if (go) return goStep(Number(go.dataset.go));
+        const th = e.target.closest('[data-theme]');
+        if (th) { state.theme = th.dataset.theme; return rerender(); }
         const day = e.target.closest('[data-trip-day]');
         if (day) { state.fields['pb-date'] = day.dataset.tripDay; return rerender(); }
         const opt = e.target.closest('[data-opt]');
