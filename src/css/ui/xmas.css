@@ -1,0 +1,56 @@
+/* 크리스마스 홈(B 눈 온 한라산). head.html의 스크립트가 한국시간 12/1~12/25에만 html.xmas를 붙인다. 미리보기: ?xmas=1 / 끄기: ?xmas=0 */
+html.xmas body.page-home { background: linear-gradient(#A9D8F8 0, #E3F3FF 400px, #EAF6FF 844px) !important; }
+html.xmas #home, html.xmas #home .home-welcome { background: none !important; }
+html.xmas #home .home-screen { background: none !important; isolation: isolate; clip-path: inset(-40px 0 0 0); }
+html.xmas #home .home-screen::before {
+    content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 110px; height: 260px; pointer-events: none;
+    background: url('./xmas/mountain.svg') center top / 100% 100% no-repeat;
+}
+html.xmas #home .home-screen::after {
+    content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: -440px; bottom: 0; pointer-events: none;
+    background: url('./xmas/snow.svg') center top repeat; animation: xmas-snow 18s linear infinite;
+}
+@keyframes xmas-snow { to { transform: translateY(400px); } }
+@media (prefers-reduced-motion: reduce) { html.xmas #home .home-screen::after { animation: none; } }
+html.xmas body:not(.page-home) #home .home-screen::after { animation-play-state: paused; }
+html.xmas .home-welcome { overflow: visible !important; }
+html.xmas .home-tagline { color: #23506E !important; }
+/* 로고: 글자 위에 쌓인 눈 + 산타 모자 */
+html.xmas .main-logo > span[aria-hidden] {
+    position: relative; display: inline-block; line-height: 1;
+    background: url('./xmas/drip.svg') left .06em / 1.1em .46em repeat-x, #0F5C8E;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    filter: drop-shadow(0 1px 1px rgba(15, 92, 142, .45));
+}
+html.xmas .main-logo > span[aria-hidden]::before {
+    content: ''; position: absolute; left: -.16em; top: -.24em; width: .5em; height: .5em;
+    background: url('./xmas/hat.svg') center / contain no-repeat; transform: rotate(-14deg);
+}
+/* 버튼: 윗면에 쌓인 눈 */
+html.xmas .home-grid .home-item { border-color: #CFE4F3 !important; }
+html.xmas .home-grid .home-item::before {
+    content: ''; position: absolute; left: -1px; right: -1px; top: -8px; height: 25px; pointer-events: none;
+    background: url('./xmas/cap.svg') center / 100% 100% no-repeat;
+}
+html.xmas .home-grid .home-item .coming-soon-badge { top: 18px; }
+html.xmas .home-grid .item-icon { position: relative; }
+html.xmas .home-grid .item-icon:has(> .jli)::after { content: ''; position: absolute; width: 22px; height: 22px; pointer-events: none; background: none center / contain no-repeat; }
+html.xmas .home-grid .item-icon:has(> .jli-hallasan)::after { right: -7px; top: -4px; background-image: url('./xmas/tree.svg'); }
+html.xmas .home-grid .item-icon:has(> .jli-airport)::after { right: -9px; top: -2px; background-image: url('./xmas/hat.svg'); }
+html.xmas .home-grid .item-icon:has(> .jli-lost)::after { right: -11px; top: -3px; background-image: url('./xmas/bow.svg'); }
+html.xmas .home-grid .item-icon:has(> .jli-course)::after { left: -14px; top: 0; background-image: url('./xmas/tree.svg'); }
+html.xmas .home-grid .item-icon:has(> .jli-eats)::after { left: -13px; top: -2px; background-image: url('./xmas/cane.svg'); }
+/* 아이콘 색을 선명하게 */
+html.xmas .home-grid .jli-weather,html.xmas .home-grid .jli-weather-now,html.xmas .home-grid .jli-weather-past { color: #1E88E5 !important; }
+html.xmas .home-grid .jli-hallasan,html.xmas .home-grid .jli-oreum { color: #18A05E !important; }
+html.xmas .home-grid .jli-airport,html.xmas .home-grid .jli-activity,html.xmas .home-grid .jli-other { color: #0E9AA7 !important; }
+html.xmas .home-grid .jli-festival,html.xmas .home-grid .jli-snap { color: #E59A00 !important; }
+html.xmas .home-grid .jli-lost,html.xmas .home-grid .jli-lost-search,html.xmas .home-grid .jli-lost-status,html.xmas .home-grid .jli-lost-register,html.xmas .home-grid .jli-lost-proxy,html.xmas .home-grid .jli-anniversary { color: #7E57C2 !important; }
+html.xmas .home-grid .jli-reservation,html.xmas .home-grid .jli-beauty { color: #EC407A !important; }
+html.xmas .home-grid .jli-course,html.xmas .home-grid .jli-cake { color: #FF7A1A !important; }
+html.xmas .home-grid .jli-charter,html.xmas .home-grid .jli-pinche,html.xmas .home-grid .jli-taxi,html.xmas .home-grid .jli-van,html.xmas .home-grid .jli-camera { color: #3F6FD8 !important; }
+html.xmas .home-grid .jli-eats,html.xmas .home-grid .jli-restaurant { color: #E53935 !important; }
+html.xmas .home-dynamic-banner-area .weather-alert-card { background: #fff !important; }
+html.xmas .home-dynamic-banner-area .marquee-container, html.xmas .home-dynamic-banner-area .marquee-content { background: none !important; }
+html.xmas .home-dynamic-banner-area .marquee-item { background: none !important; }
