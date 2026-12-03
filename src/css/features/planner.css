@@ -750,7 +750,12 @@
    기온 칸의 최소 폭을 글자 크기(rem)에 맞춰 잡아, 기온 글자 수가 달라도(22.7°c / 25°) 칸 크기가 같고 구분선과 겹치지 않는다. */
 @media screen and (max-width: 500px) {
     .current-weather-main .current-weather-box .cw-left { flex: 0 0 auto; }
-    .current-weather-main .current-weather-box .cw-left .main-temp { min-width: 7.5rem; }
+    .current-weather-main .current-weather-box .cw-left { gap: 8px; }
+    .current-weather-main .current-weather-box .cw-left .main-icon { font-size: 2.6rem; }
+    .current-weather-main .current-weather-box .cw-left .current-val { font-size: 2.5rem; }
+    .current-weather-main .current-weather-box .cw-left .main-temp { min-width: 6.4rem; }
+    /* 영어처럼 긴 글자는 잘리지 않고, 그래도 모자라면 다음 줄로 */
+    .current-weather-main .current-weather-box .cw-details-list li { flex-wrap: wrap; overflow: visible; }
     .current-weather-main .current-weather-box .cw-right { flex: 1 1 0; }
 }
 
