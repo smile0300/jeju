@@ -1,7 +1,7 @@
 // 기념일 파티박스 주문 (BETA) → GAS 'EventOrder' 시트 (src/js/features/party.js)
 // 허용한 값만 골라 다시 만들고, 금액은 화면이 보낸 값을 믿지 않고 여기서 같은 표(src/data/party-box.js)로 다시 계산한다.
 import { corsPreflight, jsonResponse, gasUrl } from '../../lib/gas.js';
-import { PARTY_OPTIONS, PARTY_METHODS, PARTY_SETUP, PARTY_LITE, PARTY_COMBOS, partyQuote, xmasLate } from '../../src/data/party-box.js';
+import { PARTY_OPTIONS, PARTY_METHODS, PARTY_SETUP, PARTY_LITE, PARTY_COMBOS, PARTY_CAKE, cakeSizeOf, partyQuote, xmasLate } from '../../src/data/party-box.js';
 
 const OPTION_KEYS = PARTY_OPTIONS.map(o => o.key);
 const METHODS = [...PARTY_METHODS.map(m => m.key), 'setup'];
@@ -62,16 +62,22 @@ export async function onRequest({ request, env }) {
     const sign = text(d.sign, 60);
     row.note = `[프로포즈 테마: ${theme}${sign ? ' · 액자 문구: ' + sign : ''}]` + (row.note ? ' ' + row.note : '');
   }
+  // 레터링 케이크: 사이즈·문구·디자인도 요청사항 앞에
+  const cakeSize = row.options.includes('cake') ? (one(d.cakeSize, PARTY_CAKE.sizes.map(s => s.key)) || PARTY_CAKE.sizes[0].key) : '';
+  if (cakeSize) {
+    const letter = text(d.cakeLetter, 40), design = text(d.cakeDesign, 200);
+    row.note = `[케이크(촐리케이크): ${cakeSizeOf(cakeSize).name.ko}${letter ? ' · 문구: ' + letter : ''}${design ? ' · 맛/디자인: ' + design : ''}]` + (row.note ? ' ' + row.note : '');
+  }
   // 화면이 만든 예약번호(위챗 문의 때 찾는 용도)를 요청사항 맨 앞에
   const bookingNo = /^P\d{4}-\d{4}$/.test(String(d.bookingNo || '')) ? String(d.bookingNo) : '';
   if (bookingNo) row.note = `[${bookingNo}]` + (row.note ? ' ' + row.note : '');
 
   // 라이트는 풍선·무드 팩이 구성에 들어 있어 옵션으로 따로 받지 않는다
   if (row.who === PARTY_LITE.key) row.options = row.options.filter(k => !PARTY_LITE.excludes.includes(k));
-  const q = partyQuote(row.options, method === 'setup', row.who);
+  const q = partyQuote(row.options, method === 'setup', row.who, cakeSize);
   // 시트는 운영자가 읽으므로 한국어 이름도 같이 보낸다
   const ko = (list, key) => (list.find(x => x.key === key)?.name.ko) || '';
-  row.optionsKo = row.options.map(k => ko(PARTY_OPTIONS, k)).join(', ');
+  row.optionsKo = row.options.map(k => ko(PARTY_OPTIONS, k) + (k === 'cake' ? ` ${cakeSizeOf(cakeSize).name.ko}` : '')).join(', ');
   if (row.who === PARTY_LITE.key) row.optionsKo = `[커플 라이트: ${PARTY_LITE.parts.map(x => x.name.ko).join('·')}]` + (row.optionsKo ? ' + ' + row.optionsKo : '');
   // 시즌 상품은 시트 '누구와' 이름표(GAS)에 없으므로 품목 앞에 상품명을 붙인다
   if (PARTY_COMBOS[row.who]?.season) row.optionsKo = `[크리스마스: ${PARTY_COMBOS[row.who].name.ko}] ` + row.optionsKo;

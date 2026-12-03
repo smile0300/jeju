@@ -1,7 +1,7 @@
 import { CONFIG } from '../core/config.js';
 import {
     PARTY_BASE, PARTY_LITE, PARTY_OPTIONS, PARTY_COMBOS, PARTY_METHODS, PARTY_SETUP,
-    PARTY_TEXT, PARTY_THEMES, PARTY_XMAS, xmasLate, COUPLE_MINUTES, KRW_PER_CNY, partyQuote,
+    PARTY_TEXT, PARTY_THEMES, PARTY_XMAS, PARTY_CAKE, cakeSizeOf, xmasLate, COUPLE_MINUTES, KRW_PER_CNY, partyQuote,
 } from '../../data/party-box.js';
 import { newBookingNo, saveBooking, bookingCardHtml, myBookingsHtml, bindBookingButtons } from '../core/my-bookings.js';
 import { tripChipsHtml } from '../core/trip-days.js';
@@ -17,6 +17,8 @@ const inSeason = () => todayIso() <= PARTY_XMAS.until;
 const lang = () => (window.getLang ? window.getLang() : 'zh');
 const T = () => PARTY_TEXT[lang()] || PARTY_TEXT.zh;
 const pick = (o) => (o && (o[lang()] || o.zh)) || '';
+/** 물품 사진: imgs가 있으면 화면 언어에 맞는 사진 */
+const optImg = (o) => (o.imgs && o.imgs[window.isZhHant?.() ? 'tw' : lang()]) || o.img;
 const yuan = (n) => '¥' + n.toLocaleString('en-US');
 const krwHint = (n) => (lang() === 'ko' ? ` <small>≈₩${(n * KRW_PER_CNY).toLocaleString('ko-KR')}</small>` : '');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -25,6 +27,7 @@ const state = {
     step: 1,                  // 1 상품 · 2 추가 물품 · 3 예약 정보
     who: 'couple',
     theme: 'red',             // 프로포즈 테마 (red | cream)
+    cakeSize: PARTY_CAKE.sizes[0].key,
     extras: new Set(),        // 상품에 없는 추가 물품만
     method: 'front',          // front | door | hand | setup
     setupWay: 'cardkey',
@@ -58,7 +61,13 @@ const isLite = (who = state.who) => who === PARTY_LITE.key;
 /** 상품에 이미 든 물품 (라이트는 풍선·무드 팩이 구성에 들어 있음) */
 const inPackage = (who = state.who) => (isLite(who) ? PARTY_LITE.excludes : PARTY_COMBOS[who].options);
 const hasBalloon = () => isLite() || hasOpt('balloon');
-const quote = (setup = false) => partyQuote(orderKeys(), setup, state.who);
+const quote = (setup = false) => partyQuote(orderKeys(), setup, state.who, state.cakeSize);
+/** 물품 이름 (케이크는 고른 사이즈까지) */
+const optName = (k, lg = lang()) => {
+    const n = optByKey(k).name;
+    const s = cakeSizeOf(state.cakeSize).name;
+    return (n[lg] || n.zh) + (k === 'cake' ? ` (${s[lg] || s.zh})` : '');
+};
 const isPropose = () => hasOpt('propose');
 const themeOf = () => PARTY_THEMES.find(x => x.key === state.theme) || PARTY_THEMES[0];
 /** 프로포즈는 고른 테마 사진으로 */
@@ -105,7 +114,7 @@ function pkgCard(k) {
 function pickedBar(withExtras) {
     const t = T();
     const c = PARTY_COMBOS[state.who];
-    const extra = [...state.extras].map(k => pick(optByKey(k).name));
+    const extra = [...state.extras].map(k => optName(k));
     return `<div class="pb-picked">
         <img src="${comboImg()}" alt="" width="96" height="72">
         <div class="pb-picked-body">
@@ -137,15 +146,30 @@ function baseHtml() {
     </div>`;
 }
 
+const fromPrice = (s) => !s.from ? yuan(s.price) : lang() === 'en' ? `${esc(pick(PARTY_CAKE.from))} ${yuan(s.price)}` : `${yuan(s.price)}${esc(pick(PARTY_CAKE.from))}`;
+/** 케이크 카드 가격: 담기 전에는 '¥198부터', 담은 뒤에는 고른 사이즈 값 */
+function cakePrice(on) {
+    return on ? fromPrice(cakeSizeOf(state.cakeSize)) : fromPrice({ ...PARTY_CAKE.sizes[0], from: true });
+}
+
+/** 케이크를 담았을 때 사이즈 고르기 */
+function cakeHtml() {
+    if (!hasOpt('cake')) return '';
+    return `<div class="pb-sub" id="pb-cake">🎂 ${esc(pick(PARTY_CAKE.title))}</div>
+    <div class="pb-sizes">${PARTY_CAKE.sizes.map(s => `<button type="button" class="pb-size${state.cakeSize === s.key ? ' on' : ''}" data-cake="${s.key}" aria-pressed="${state.cakeSize === s.key}">
+        <b>${esc(pick(s.name))}</b><span>${esc(pick(s.desc))}</span><em>${fromPrice(s)}</em></button>`).join('')}</div>
+    <p class="pb-note">${esc(pick(PARTY_CAKE.note))}</p>`;
+}
+
 function optionCard(o) {
     const t = T();
     const on = state.extras.has(o.key);
     return `<button type="button" class="pb-card${on ? ' on' : ''}" data-opt="${o.key}" aria-pressed="${on}">
-        <span class="pb-card-img"><img src="${o.img}" alt="" width="480" height="480" loading="lazy"></span>
+        <span class="pb-card-img"><img src="${optImg(o)}" alt="" width="480" height="480" loading="lazy"></span>
         <span class="pb-card-body">
             <span class="pb-opt-name">${esc(pick(o.name))}</span>
             <span class="pb-opt-desc">${esc(pick(o.desc))}</span>
-            <span class="pb-card-foot"><b>${o.variable ? esc(t.variable) : '+' + yuan(o.price)}</b><span class="pb-card-add">${esc(on ? t.added : t.add)}</span></span>
+            <span class="pb-card-foot"><b>${o.variable ? esc(t.variable) : o.key === 'cake' ? cakePrice(on) : '+' + yuan(o.price)}</b><span class="pb-card-add">${esc(on ? t.added : t.add)}</span></span>
         </span>
     </button>`;
 }
@@ -229,7 +253,7 @@ function includedHtml() {
     const t = T();
     const inc = isLite() ? PARTY_LITE.parts : [PARTY_BASE, ...PARTY_COMBOS[state.who].options.map(optByKey)];
     return `<div class="pb-sub">✓ ${esc(t.included)}</div>
-    <div class="pb-inc">${inc.map(o => `<span class="pb-inc-item"><img src="${o.img}" alt="" width="56" height="56" loading="lazy"><span>${esc(pick(o.name))}</span></span>`).join('')}</div>`;
+    <div class="pb-inc">${inc.map(o => `<span class="pb-inc-item"><img src="${optImg(o)}" alt="" width="56" height="56" loading="lazy"><span>${esc(pick(o.name))}</span></span>`).join('')}</div>`;
 }
 
 /** ② 화면 아래 지금까지 상품 합계 */
@@ -271,9 +295,11 @@ function step2Html() {
     return `${pickedBar(false)}
         ${themes}
         ${includedHtml()}
+        ${inPkg.includes('cake') ? cakeHtml() : ''}
         <h3 class="pb-step-title">${esc(t.add_title)}</h3>
         <p class="pb-note pb-lead">${esc(t.add_sub)}</p>
         <div class="pb-grid">${rest.map(optionCard).join('')}</div>
+        ${inPkg.includes('cake') ? '' : cakeHtml()}
         ${runningHtml()}
         ${navHtml(1, 3)}`;
 }
@@ -304,6 +330,7 @@ function step3Html() {
             <label class="pb-check"><input type="checkbox" id="pb-surprise" ${state.surprise ? 'checked' : ''}> <span>${esc(t.surprise)}</span></label>
             ${field('pb-card', t.card, { ph: t.card_ph, area: true })}
             ${hasBalloon() ? field('pb-letter', t.lettering, { ph: t.lettering_ph }) : ''}
+            ${hasOpt('cake') ? field('pb-cake-letter', `${pick(PARTY_CAKE.letter)} (${pick(cakeSizeOf(state.cakeSize).name)})`, { ph: pick(PARTY_CAKE.letterPh) }) + field('pb-cake-design', pick(PARTY_CAKE.design), { ph: pick(PARTY_CAKE.designPh) }) + `<p class="pb-note">${esc(pick(PARTY_CAKE.note))}</p>` : ''}
             ${hasOpt('liquor') ? field('pb-liquor', t.liquor, { ph: t.liquor_ph, required: true }) : ''}
             ${isPropose() ? field('pb-sign', t.sign, { ph: t.sign_ph }) : ''}
             ${field('pb-note', t.note, { ph: t.note_ph, area: true })}
@@ -383,6 +410,7 @@ async function submit() {
                 wechatId: v('pb-wechat'), surprise: state.surprise,
                 card: v('pb-card'), lettering: hasBalloon() ? v('pb-letter') : '', note: v('pb-note'),
                 liquor: hasOpt('liquor') ? v('pb-liquor') : '',
+                cakeSize: hasOpt('cake') ? state.cakeSize : '', cakeLetter: hasOpt('cake') ? v('pb-cake-letter') : '', cakeDesign: hasOpt('cake') ? v('pb-cake-design') : '',
                 theme: isPropose() ? state.theme : '', sign: isPropose() ? v('pb-sign') : '',
                 lang: lang(),
                 userAgent: navigator.userAgent,
@@ -393,7 +421,7 @@ async function submit() {
         if (json.result === 'success') {
             status(t.success, 'success');
             const c = PARTY_COMBOS[state.who];
-            const names = (lg) => [c.name[lg] || c.name.zh, ...[...state.extras].map(k => optByKey(k).name[lg] || optByKey(k).name.zh)].join(' + ');
+            const names = (lg) => [c.name[lg] || c.name.zh, ...[...state.extras].map(k => optName(k, lg)), ...(inPackage().includes('cake') ? [optName('cake', lg)] : [])].join(' + ');
             const method = state.method === 'setup' ? PARTY_SETUP.name : PARTY_METHODS.find(m => m.key === state.method)?.name;
             const booking = {
                 no: bookingNo, kind: 'party', type: t.title,
@@ -412,7 +440,7 @@ async function submit() {
             }
             state.fields = {};
             state.agree = false;
-            ['pb-date', 'pb-checkin', 'pb-stay', 'pb-addr', 'pb-booker', 'pb-wechat', 'pb-card', 'pb-letter', 'pb-liquor', 'pb-sign', 'pb-note'].forEach(id => {
+            ['pb-date', 'pb-checkin', 'pb-stay', 'pb-addr', 'pb-booker', 'pb-wechat', 'pb-card', 'pb-letter', 'pb-cake-letter', 'pb-cake-design', 'pb-liquor', 'pb-sign', 'pb-note'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.value = '';
             });
@@ -449,6 +477,8 @@ function bind() {
         if (pkg) {
             // 상품을 바꾸면 그 상품에 이미 든 물품은 추가 목록에서 뺀다
             state.who = pkg.dataset.pkg;
+            // 카드에 적힌 값 그대로 시작하도록 케이크 사이즈는 기본값으로
+            if (inPackage().includes('cake')) state.cakeSize = PARTY_CAKE.sizes[0].key;
             inPackage().forEach(k => state.extras.delete(k));
             return goStep(2);
         }
@@ -456,13 +486,18 @@ function bind() {
         if (go) return goStep(Number(go.dataset.go));
         const th = e.target.closest('[data-theme]');
         if (th) { state.theme = th.dataset.theme; return rerender(); }
+        const ck = e.target.closest('[data-cake]');
+        if (ck) { state.cakeSize = ck.dataset.cake; return rerender(); }
         const day = e.target.closest('[data-trip-day]');
         if (day) { state.fields['pb-date'] = day.dataset.tripDay; return rerender(); }
         const opt = e.target.closest('[data-opt]');
         if (opt) {
             const k = opt.dataset.opt;
             if (state.extras.has(k)) state.extras.delete(k); else state.extras.add(k);
-            return rerender();
+            rerender();
+            // 케이크를 담으면 사이즈 고르기가 바로 보이게
+            if (k === 'cake' && state.extras.has(k)) document.getElementById('pb-cake')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
         }
         const stay = e.target.closest('[data-stay]');
         if (stay) { state.stayType = stay.dataset.stay; return rerender(); }

@@ -62,9 +62,11 @@ export const PARTY_OPTIONS = [
     { key: 'photos', price: 38, min: 4, img: IMG + 'p-photos.webp',
       name: { zh: '照片冲印', ko: '추억 사진 인화', en: 'Photo prints' },
       desc: { zh: '微信发5张照片，冲印+木夹麻绳', ko: '위챗으로 사진 5장, 인화+집게·마끈', en: 'Send 5 photos on WeChat; prints + clips & twine' } },
-    { key: 'cake', price: 198, min: 1, img: IMG + 'p-cake.webp',
-      name: { zh: '迷你字母蛋糕', ko: '미니 레터링 케이크', en: 'Mini lettering cake' },
-      desc: { zh: '济州市合作蛋糕店制作，可写字，一起送到', ko: '제주시내 제휴 케이크숍, 문구 가능, 함께 배송', en: 'Partner bakery in Jeju City, custom message, delivered together' } },
+    { key: 'cake', price: 235, min: 1, img: IMG + 'p-cake-zh.webp',
+      // 레터링이 화면 언어와 맞게 (tw = 번체)
+      imgs: { zh: IMG + 'p-cake-zh.webp', tw: IMG + 'p-cake-tw.webp', ko: IMG + 'p-cake-ko.webp', en: IMG + 'p-cake-en.webp' },
+      name: { zh: '字母定制蛋糕', ko: '레터링 케이크', en: 'Lettering cake' },
+      desc: { zh: '济州市手工蛋糕店制作，迷你和1号（圆形/爱心）可选，可写字，一起送到', ko: '제주시 수제 케이크 매장 제작, 미니·1호(원형/하트), 문구 가능, 함께 배송', en: 'Made by a Jeju City cake shop, mini or No. 1 (round/heart), custom message, delivered together' } },
     // 크리스마스 한정 (PARTY_XMAS.until 까지만 보이고 접수됨)
     { key: 'xtree', price: 168, min: 1, season: true, img: IMG + 'p-xtree.webp',
       name: { zh: '圣诞迷你树', ko: '크리스마스 미니 트리', en: 'Mini Christmas tree' },
@@ -374,12 +376,30 @@ export const PARTY_TEXT = {
     },
 };
 
+// 레터링 케이크 사이즈 (촐리케이크에서 주문·픽업). 가격을 바꾸려면 이 표만 고친다. 첫 줄이 기본값
+// 주석의 매장가 = 촐리케이크(2026-12-03 카톡 채널 안내). 판매가 = 매장가 + 보냉가방 5,000원 + 수익 5,000원
+export const PARTY_CAKE = {
+    sizes: [
+        { key: 's', price: 235, name: { zh: '迷你', ko: '미니', en: 'Mini' }, desc: { zh: '12cm · 1~2人', ko: '12cm · 1~2인', en: '12 cm · 1–2 people' } }, // 매장가 37000원
+        { key: 'm', price: 275, name: { zh: '1号', ko: '1호', en: 'No. 1' }, desc: { zh: '16cm · 2~4人', ko: '16cm · 2~4인', en: '16 cm · 2–4 people' } }, // 매장가 45000원
+        { key: 'heart', price: 285, name: { zh: '1号 爱心', ko: '1호 하트', en: 'No. 1 heart' }, desc: { zh: '16cm · 2~4人', ko: '16cm · 2~4인', en: '16 cm · 2–4 people' } }, // 매장가 47000원
+    ],
+    title: { zh: '选择蛋糕尺寸', ko: '케이크 사이즈 고르기', en: 'Choose a cake size' },
+    from: { zh: '起', ko: '부터', en: 'from' },
+    note: { zh: '含单色底+文字+彩糖，附保冷袋。复古裱花约+¥20~170、皇冠约+¥60~170、立体造型+¥90起，金额在微信确认。请至少提前3天预约，蛋糕店周一休息，周一使用请先在微信确认。', ko: '배경 한 가지 색+레터링+스프링클 포함, 보냉가방 제공. 빈티지 디자인 약 +¥20~170, 왕관 약 +¥60~170, 입체 +¥90부터는 위챗에서 금액을 확인해 드려요. 최소 3일 전에 예약해 주세요. 케이크 매장은 월요일 휴무라 월요일 이용은 위챗에서 먼저 확인해 드려요.', en: 'Includes one background colour, lettering and sprinkles, with a cooler bag. Vintage piping about +¥20–170, crown about +¥60–170, 3D from +¥90, quoted on WeChat. Please order at least 3 days ahead. The bakery is closed on Mondays, so check with us first.' },
+    letter: { zh: '蛋糕文字', ko: '케이크 문구', en: 'Cake lettering' },
+    letterPh: { zh: '例：小雨 生日快乐（20字以内）', ko: '예: 한나야 생일 축하해 (20자 이내)', en: 'e.g. Happy Birthday Hanna (max 20 characters)' },
+    design: { zh: '蛋糕口味·颜色·图案', ko: '케이크 맛·색·디자인', en: 'Cake flavour, colour, design' },
+    designPh: { zh: '例：巧克力味，粉色底。参考图请发微信', ko: '예: 초코 맛, 핑크 바탕. 참고 사진은 위챗으로 보내 주세요', en: 'e.g. chocolate, pink base. Send reference photos on WeChat' },
+};
+export const cakeSizeOf = (key) => PARTY_CAKE.sizes.find(s => s.key === key) || PARTY_CAKE.sizes[0];
+
 /** 고른 옵션 키·세팅 대행 여부·상품(who) → 금액 (화면과 API가 같은 계산을 쓴다)
  *  라이트는 베이스 대신 고정가(배송 포함)이고, 이미 든 풍선·무드 팩은 따로 받지 않는다 */
-export function partyQuote(optionKeys = [], setup = false, who = '') {
+export function partyQuote(optionKeys = [], setup = false, who = '', cakeSize = '') {
     const lite = who === PARTY_LITE.key;
     const picked = PARTY_OPTIONS.filter(o => optionKeys.includes(o.key) && !(lite && PARTY_LITE.excludes.includes(o.key)));
-    const items = (lite ? PARTY_LITE.price : PARTY_BASE.price) + picked.reduce((s, o) => s + o.price, 0);
+    const items = (lite ? PARTY_LITE.price : PARTY_BASE.price) + picked.reduce((s, o) => s + (o.key === 'cake' ? cakeSizeOf(cakeSize).price : o.price), 0);
     const setupFee = setup ? PARTY_SETUP.price : 0;
     const delivery = lite || items >= PARTY_DELIVERY.freeFrom ? 0 : PARTY_DELIVERY.fee;
     const minutes = (lite ? PARTY_LITE.min : PARTY_BASE.min) + picked.reduce((s, o) => s + o.min, 0);
