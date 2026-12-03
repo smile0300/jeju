@@ -106,7 +106,7 @@
             lostBtn.classList.remove('lost-active');
             var icon = lostBtn.querySelector('.item-icon i');
             var label = lostBtn.querySelector('.item-label');
-            if (icon) icon.className = 'ph-duotone ph-magnifying-glass color-lost';
+            if (icon) icon.className = 'jli jli-lost';
             if (label) label.setAttribute('data-i18n', 'nav.lost');
         }
 
@@ -257,7 +257,7 @@
             resBtn.classList.remove('reservation-active');
             var icon  = resBtn.querySelector('.item-icon i');
             var label = resBtn.querySelector('.item-label');
-            if (icon) icon.className = 'ph-duotone ph-calendar-check color-reservation';
+            if (icon) icon.className = 'jli jli-reservation';
             if (label) label.setAttribute('data-i18n', 'nav.reservation');
         }
 
@@ -274,13 +274,13 @@
     // ===== 예약신청 버튼 라벨 회전 (무엇을 예약할 수 있는지 미리 보여줌) =====
     // 펼쳐진 동안·탭이 숨겨진 동안은 멈추고, 동작 줄이기 설정이면 돌리지 않는다
     const RES_ROTATE = [
-        { key: 'nav.reservation',        icon: 'ph-calendar-check' },
-        { key: 'res.rotate.restaurant',  icon: 'ph-fork-knife' },
-        { key: 'res.rotate.beauty',      icon: 'ph-scissors' },
-        { key: 'res.rotate.cake',        icon: 'ph-cake' },
-        { key: 'res.rotate.anniversary', icon: 'ph-heart' },
-        { key: 'res.rotate.camera',      icon: 'ph-aperture' },
-        { key: 'res.rotate.snap',        icon: 'ph-camera' },
+        { key: 'nav.reservation',        icon: 'jli-reservation' },
+        { key: 'res.rotate.restaurant',  icon: 'jli-restaurant' },
+        { key: 'res.rotate.beauty',      icon: 'jli-beauty' },
+        { key: 'res.rotate.cake',        icon: 'jli-cake' },
+        { key: 'res.rotate.anniversary', icon: 'jli-anniversary' },
+        { key: 'res.rotate.camera',      icon: 'jli-camera' },
+        { key: 'res.rotate.snap',        icon: 'jli-snap' },
     ];
     (function startReservationRotate() {
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -298,7 +298,7 @@
             btn.classList.add('res-rotate-out');
             setTimeout(function() {
                 if (reservationExpanded) { btn.classList.remove('res-rotate-out'); return; }
-                icon.className = 'ph-duotone ' + next.icon + ' color-reservation';
+                icon.className = 'jli ' + next.icon;
                 label.setAttribute('data-i18n', next.key);
                 label.textContent = window.t ? window.t(next.key) : label.textContent;
                 btn.classList.remove('res-rotate-out');
@@ -398,7 +398,7 @@
             btn.classList.remove('charter-active');
             var icon  = btn.querySelector('.item-icon i');
             var label = btn.querySelector('.item-label');
-            if (icon)  icon.className = 'ph-duotone ph-van color-food';
+            if (icon)  icon.className = 'jli jli-charter';
             if (label) label.setAttribute('data-i18n', 'nav.charter');
         }
 
@@ -424,7 +424,7 @@
             btn.classList.toggle(cfg.cls, on);
             var icon  = btn.querySelector('.item-icon i');
             var label = btn.querySelector('.item-label');
-            if (icon)  icon.className = on ? 'ph-bold ph-arrow-left ' + cfg.color : 'ph-duotone ' + cfg.icon + ' ' + cfg.color;
+            if (icon)  icon.className = on ? 'ph-bold ph-arrow-left ' + cfg.color : 'jli ' + cfg.icon;
             if (label) label.setAttribute('data-i18n', on ? 'lost.home.back' : cfg.label);
         }
 
@@ -500,7 +500,7 @@
     // 한라산(가운데 위) → 왼쪽 한라산 / 오른쪽 오름
     const hallasanExpand = makeHomeExpand({
         kind: 'hallasan', btnId: 'home-hallasan-btn', cls: 'hallasan-active',
-        icon: 'ph-mountains', color: 'color-hallasan', label: 'nav.hallasan',
+        icon: 'jli-hallasan', color: 'color-hallasan', label: 'nav.hallasan',
         replace: [
             { origId: 'home-weather-btn', subId: 'hallasan-sub-mountain', animClass: 'lost-sub-in-left',  outClass: 'lost-sub-out-left' },
             { origId: 'home-airport-btn', subId: 'hallasan-sub-oreum',    animClass: 'lost-sub-in-right', outClass: 'lost-sub-out-right' },
@@ -521,7 +521,7 @@
     // 날씨(왼쪽 위 모서리) → 첫 줄을 [뒤로][실시간][과거]로. 들어가면 같은 날씨 화면, 탭만 다르게
     const weatherExpand = makeHomeExpand({
         kind: 'weather', btnId: 'home-weather-btn', cls: 'weather-active',
-        icon: 'ph-cloud-sun', color: 'color-weather', label: 'nav.weather',
+        icon: 'jli-weather', color: 'color-weather', label: 'nav.weather',
         replace: [
             { origId: 'home-hallasan-btn', subId: 'weather-sub-current', animClass: 'lost-sub-in-right', outClass: 'lost-sub-out-right' },
             { origId: 'home-airport-btn',  subId: 'weather-sub-past',    animClass: 'lost-sub-in-right', outClass: 'lost-sub-out-right' },

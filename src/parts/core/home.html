@@ -66,44 +66,44 @@
 
         <div class="home-grid">
             <a href="/weather" class="home-item item-weather" id="home-weather-btn" onclick="event.preventDefault(); window.toggleWeatherExpand ? window.toggleWeatherExpand() : showSection('weather')">
-                <span class="item-icon"><i class="ph-duotone ph-cloud-sun color-weather"></i></span>
+                <span class="item-icon"><i class="jli jli-weather"></i></span>
                 <span class="item-label" data-i18n="nav.weather">天气预报</span>
             </a>
             <a href="/hallasan" class="home-item item-hallasan" id="home-hallasan-btn" onclick="event.preventDefault(); window.toggleHallasanExpand ? window.toggleHallasanExpand() : showSection('hallasan')">
-                <span class="item-icon"><i class="ph-duotone ph-mountains color-hallasan"></i></span>
+                <span class="item-icon"><i class="jli jli-hallasan"></i></span>
                 <span class="item-label" data-i18n="nav.hallasan">汉拿山/火山丘</span>
             </a>
             <a href="/airport" class="home-item item-airport" id="home-airport-btn" onclick="event.preventDefault(); showSection('airport')">
-                <span class="item-icon"><i class="ph-duotone ph-airplane-tilt color-airport"></i></span>
+                <span class="item-icon"><i class="jli jli-airport"></i></span>
                 <span class="item-label" data-i18n="nav.airport">机场信息</span>
             </a>
             <a href="/festival" class="home-item item-festival" id="home-festival-btn" onclick="event.preventDefault(); showSection('festival')">
-                <span class="item-icon"><i class="ph-duotone ph-confetti color-festival"></i></span>
+                <span class="item-icon"><i class="jli jli-festival"></i></span>
                 <span class="item-label" data-i18n="nav.festival">节庆活动</span>
             </a>
             <a href="/lost" class="home-item item-lost" id="home-lost-btn" onclick="event.preventDefault(); window.toggleLostExpand()">
-                <span class="item-icon"><i class="ph-duotone ph-magnifying-glass color-lost"></i></span>
+                <span class="item-icon"><i class="jli jli-lost"></i></span>
                 <span class="item-label" data-i18n="nav.lost">失物招领</span>
             </a>
             <!-- 예약신청 버튼 (가운데 오른쪽 칸) -->
             <a href="/reservation" class="home-item item-reservation" id="home-reservation-btn" onclick="event.preventDefault(); window.toggleReservationExpand()">
-                <span class="item-icon"><i class="ph-duotone ph-calendar-check color-reservation"></i></span>
+                <span class="item-icon"><i class="jli jli-reservation"></i></span>
                 <span class="item-label" data-i18n="nav.reservation">预约申请</span>
             </a>
             <!-- 여행 코스 & 차량 대절/동승 (id·class는 홈 그리드 전환 로직이 참조하므로 유지. 차량은 가운데 아래 칸) -->
             <a href="/course" class="home-item item-course" id="home-course-btn" onclick="event.preventDefault(); showSection('course')">
-                <span class="item-icon"><i class="ph-duotone ph-map-trifold color-course"></i></span>
+                <span class="item-icon"><i class="jli jli-course"></i></span>
                 <span class="item-label" data-i18n="nav.course">推荐路线</span>
                 <span class="coming-soon-badge">BETA</span>
             </a>
             <a href="/charter" class="home-item item-food" id="home-food-btn" onclick="event.preventDefault(); window.toggleCharterExpand()">
-                <span class="item-icon"><i class="ph-duotone ph-van color-food"></i></span>
+                <span class="item-icon"><i class="jli jli-charter"></i></span>
                 <span class="item-label" data-i18n="nav.charter">拼车·交通</span>
                 <span class="coming-soon-badge">BETA</span>
             </a>
             <!-- 맛집(BETA, 오른쪽 아래 칸). 예전 용돈 타일 자리 — id·class(home-reward-btn/item-reward)는 홈 그리드 펼침 로직(home.js)이 칸 이름으로 참조하므로 유지 -->
             <a href="/eats" class="home-item item-reward" id="home-reward-btn" onclick="event.preventDefault(); showSection('eats')">
-                <span class="item-icon"><i class="ph-duotone ph-fork-knife color-reward"></i></span>
+                <span class="item-icon"><i class="jli jli-eats"></i></span>
                 <span class="item-label" data-i18n="nav.eats">济州美食</span>
                 <span class="coming-soon-badge">BETA</span>
             </a>
@@ -111,120 +111,120 @@
             <!-- 조회: 날씨예보 자리 대체 -->
             <div class="home-item item-lost-sub" id="lost-sub-search"
                  style="display:none" onclick="window.goToLostSearch()">
-                <span class="item-icon"><i class="ph-duotone ph-magnifying-glass color-lost"></i></span>
+                <span class="item-icon"><i class="jli jli-lost-search"></i></span>
                 <span class="item-label" data-i18n="lost.home.search">失物查询</span>
             </div>
             <!-- 진행상황: 항공편 자리 대체 -->
             <div class="home-item item-lost-sub item-status-gold" id="lost-sub-status"
                  style="display:none" onclick="window.goToLostStatus()">
-                <span class="item-icon"><i class="ph-duotone ph-truck color-lost"></i></span>
+                <span class="item-icon"><i class="jli jli-lost-status"></i></span>
                 <span class="item-label" data-i18n="lost.home.status">进度查询</span>
             </div>
             <!-- 등록: 축제 자리 대체 -->
             <div class="home-item item-lost-sub" id="lost-sub-register"
                  style="display:none" onclick="window.goToLostRegister()">
-                <span class="item-icon"><i class="ph-duotone ph-magnifying-glass-plus color-lost"></i></span>
+                <span class="item-icon"><i class="jli jli-lost-register"></i></span>
                 <span class="item-label" data-i18n="lost.home.register">失物登记</span>
             </div>
             <!-- 대리수령: 맛집 자리 대체 -->
             <div class="home-item item-lost-sub" id="lost-sub-proxy"
                  style="display:none" onclick="window.goToLostProxy()">
-                <span class="item-icon"><i class="ph-duotone ph-package color-lost"></i></span>
+                <span class="item-icon"><i class="jli jli-lost-proxy"></i></span>
                 <span class="item-label" data-i18n="lost.home.proxy">代领服务</span>
             </div>
             <!-- ===== 차량 서브 버튼 (평소 숨김, 차량 클릭 시 위·좌·우에 삽입) ===== -->
             <!-- 拼车(동승): 코스 자리(왼쪽) 대체 — 동승을 먼저 보이게 -->
             <div class="home-item item-charter-sub" id="charter-sub-pinche"
                  style="display:none" onclick="window.goToCharter('carpool')">
-                <span class="item-icon"><i class="ph-duotone ph-users-three color-food"></i></span>
+                <span class="item-icon"><i class="jli jli-pinche"></i></span>
                 <span class="item-label" data-i18n="charter.home.pinche">拼车</span>
             </div>
             <!-- 打车·公交(택시·버스 요금): 분실물 자리(위) 대체 -->
             <div class="home-item item-charter-sub" id="charter-sub-fare"
                  style="display:none" onclick="window.goToCharter('fare')">
-                <span class="item-icon"><i class="ph-duotone ph-taxi color-food"></i></span>
+                <span class="item-icon"><i class="jli jli-taxi"></i></span>
                 <span class="item-label" data-i18n="charter.home.fare">打车·公交</span>
             </div>
             <!-- 包车(대절): 예약신청 자리(오른쪽) 대체 -->
             <div class="home-item item-charter-sub" id="charter-sub-baoche"
                  style="display:none" onclick="window.goToCharter('guide')">
-                <span class="item-icon"><i class="ph-duotone ph-van color-food"></i></span>
+                <span class="item-icon"><i class="jli jli-van"></i></span>
                 <span class="item-label" data-i18n="charter.home.baoche">包车</span>
             </div>
             <!-- ===== 날씨 서브 버튼 (평소 숨김, 날씨 클릭 시 첫 줄 오른쪽 두 칸에 삽입. 같은 날씨 화면, 탭만 다름) ===== -->
             <!-- 실시간: 한라산 자리 대체 -->
             <div class="home-item item-weather-sub" id="weather-sub-current"
                  style="display:none" onclick="window.goToWeather('current')">
-                <span class="item-icon"><i class="ph-duotone ph-broadcast color-weather"></i></span>
+                <span class="item-icon"><i class="jli jli-weather-now"></i></span>
                 <span class="item-label" data-i18n="weather.view.current">实时天气</span>
             </div>
             <!-- 과거: 공항 자리 대체 -->
             <div class="home-item item-weather-sub" id="weather-sub-past"
                  style="display:none" onclick="window.goToWeather('past')">
-                <span class="item-icon"><i class="ph-duotone ph-clock-counter-clockwise color-weather"></i></span>
+                <span class="item-icon"><i class="jli jli-weather-past"></i></span>
                 <span class="item-label" data-i18n="weather.view.past">历史天气</span>
             </div>
             <!-- ===== 한라산 서브 버튼 (평소 숨김, 한라산 클릭 시 좌·우에 삽입) ===== -->
             <!-- 한라산: 날씨예보 자리(왼쪽) 대체 -->
             <div class="home-item item-hallasan-sub" id="hallasan-sub-mountain"
                  style="display:none" onclick="window.goToHallasan('mountain')">
-                <span class="item-icon"><i class="ph-duotone ph-mountains color-hallasan"></i></span>
+                <span class="item-icon"><i class="jli jli-hallasan"></i></span>
                 <span class="item-label" data-i18n="hallasan.tab.mountain">汉拿山</span>
             </div>
             <!-- 오름: 공항 자리(오른쪽) 대체 -->
             <div class="home-item item-hallasan-sub" id="hallasan-sub-oreum"
                  style="display:none" onclick="window.goToHallasan('oreum')">
-                <span class="item-icon"><i class="ph-duotone ph-tree-evergreen color-hallasan"></i></span>
+                <span class="item-icon"><i class="jli jli-oreum"></i></span>
                 <span class="item-label" data-i18n="hallasan.tab.oreum">火山丘 Oreum</span>
             </div>
             <!-- ===== 예약신청 서브 버튼 (평소 숨김, 예약신청 클릭 시 해당 자리에 삽입) ===== -->
             <!-- 미용실/네일: 날씨예보 자리 대체 -->
             <div class="home-item item-res-sub" id="res-sub-beauty"
                  style="display:none" onclick="window.goToReservation('beauty')">
-                <span class="item-icon"><i class="ph-duotone ph-scissors color-reservation"></i></span>
+                <span class="item-icon"><i class="jli jli-beauty"></i></span>
                 <span class="item-label" data-i18n="res.type.beauty">美发/美甲</span>
             </div>
             <!-- 식당: 한라산 자리 대체 -->
             <div class="home-item item-res-sub" id="res-sub-restaurant"
                  style="display:none" onclick="window.goToReservation('restaurant')">
-                <span class="item-icon"><i class="ph-duotone ph-fork-knife color-reservation"></i></span>
+                <span class="item-icon"><i class="jli jli-restaurant"></i></span>
                 <span class="item-label" data-i18n="res.type.restaurant">餐厅</span>
             </div>
             <!-- 액티비티: 공항 자리 대체 -->
             <div class="home-item item-res-sub" id="res-sub-activity"
                  style="display:none" onclick="window.goToReservation('activity')">
-                <span class="item-icon"><i class="ph-duotone ph-person-simple-run color-reservation"></i></span>
+                <span class="item-icon"><i class="jli jli-activity"></i></span>
                 <span class="item-label" data-i18n="res.type.activity">休闲活动</span>
             </div>
             <!-- 케이크: 축제 자리 대체 -->
             <div class="home-item item-res-sub" id="res-sub-cake"
                  style="display:none" onclick="window.goToReservation('cake')">
-                <span class="item-icon"><i class="ph-duotone ph-cake color-reservation"></i></span>
+                <span class="item-icon"><i class="jli jli-cake"></i></span>
                 <span class="item-label" data-i18n="res.type.cake">蛋糕定制</span>
             </div>
             <!-- 기념일 이벤트: 분실물(홍바오 아래) 자리 대체 -->
             <div class="home-item item-res-sub" id="res-sub-anniversary"
                  style="display:none" onclick="window.goToParty ? window.goToParty() : window.goToReservation('anniversary')">
-                <span class="item-icon"><i class="ph-duotone ph-heart color-reservation"></i></span>
+                <span class="item-icon"><i class="jli jli-anniversary"></i></span>
                 <span class="item-label" data-i18n="res.type.anniversary">纪念日布置</span>
                 <span class="coming-soon-badge pb-home-beta">BETA</span>
             </div>
             <!-- 스냅사진: 홍바오 자리 대체 -->
             <div class="home-item item-res-sub" id="res-sub-snap"
                  style="display:none" onclick="window.goToReservation('snap')">
-                <span class="item-icon"><i class="ph-duotone ph-camera color-reservation"></i></span>
+                <span class="item-icon"><i class="jli jli-snap"></i></span>
                 <span class="item-label" data-i18n="res.type.snap">旅拍</span>
             </div>
             <!-- 카메라 대여: 맛집 자리 대체 -->
             <div class="home-item item-res-sub" id="res-sub-camera"
                  style="display:none" onclick="window.goToReservation('camera')">
-                <span class="item-icon"><i class="ph-duotone ph-aperture color-reservation"></i></span>
+                <span class="item-icon"><i class="jli jli-camera"></i></span>
                 <span class="item-label" data-i18n="res.type.camera">相机租赁</span>
             </div>
             <!-- 기타: 코스 자리 대체 -->
             <div class="home-item item-res-sub" id="res-sub-other"
                  style="display:none" onclick="window.goToReservation('other')">
-                <span class="item-icon"><i class="ph-duotone ph-dots-three-circle color-reservation"></i></span>
+                <span class="item-icon"><i class="jli jli-other"></i></span>
                 <span class="item-label" data-i18n="res.type.other">其他</span>
             </div>
         </div>
