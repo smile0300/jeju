@@ -769,6 +769,10 @@ const TRANSLATIONS = {
         'modal.app_download.ios': '点击屏幕下方的 [分享] 按钮，然后选择 [添加到主屏幕] 即可。',
         'modal.app_download.aos': '点击右上角的菜单 (⋮)，然后选择 [安装应用] 或 [添加到主屏幕] 即可。',
         'modal.app_download.confirm': '明白了',
+        'modal.app_download.push_title': '安装后可接收推送通知',
+        'modal.app_download.push_weather': '济州气象预警（大风、大雪、风浪等）',
+        'modal.app_download.push_hallasan': '汉拿山登山路管制信息',
+        'modal.app_download.push_flight': '济州机场航班大面积取消提醒',
     },
 
     ko: {
@@ -1519,6 +1523,10 @@ const TRANSLATIONS = {
         'modal.app_download.ios': '화면 하단의 [공유] 버튼을 누른 후, [홈 화면에 추가]를 선택하세요.',
         'modal.app_download.aos': '우측 상단의 메뉴(⋮)를 누른 후, [앱 설치] 또는 [홈 화면에 추가]를 선택하세요.',
         'modal.app_download.confirm': '확인했습니다',
+        'modal.app_download.push_title': '앱 설치 시 푸시 알림 제공',
+        'modal.app_download.push_weather': '제주 기상특보 (강풍, 대설, 풍랑 등)',
+        'modal.app_download.push_hallasan': '한라산 탐방로 통제 정보',
+        'modal.app_download.push_flight': '제주공항 무더기 결항 알림',
     },
 
     en: {
@@ -2240,6 +2248,10 @@ const TRANSLATIONS = {
         'modal.app_download.ios': 'Tap the [Share] button at the bottom of the screen, then select [Add to Home Screen].',
         'modal.app_download.aos': 'Tap the menu (⋮) at the top right, then select [Install App] or [Add to Home Screen].',
         'modal.app_download.confirm': 'Got it',
+        'modal.app_download.push_title': 'Get push alerts after installing',
+        'modal.app_download.push_weather': 'Jeju weather warnings (strong wind, heavy snow, high seas, etc.)',
+        'modal.app_download.push_hallasan': 'Hallasan trail closures',
+        'modal.app_download.push_flight': 'Mass flight cancellations at Jeju Airport',
     }
 
 };
