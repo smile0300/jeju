@@ -1,0 +1,331 @@
+/* ============================================================
+   잡지형 화면 (일정 화면 .ip 와 같은 결) — 모든 페이지 공통
+   흰 바탕 + 크림 카드(테두리·그림자 없음), 먹색 글자, 밑줄 탭·밑줄 링크, 주황은 한 곳만.
+   글자·가는 요소는 대비 때문에 진한 주황(#B45309), 큰 실행 버튼만 #FF7A1A + 먹색 글자.
+   마지막에 로드해서 기존 파일을 건드리지 않고 덮는다.
+   ============================================================ */
+:root {
+    --ed-ink: #1F1E1D;
+    --ed-sub: #59544F;
+    --ed-line: #E6E0D8;
+    --ed-card: #FAF8F5;
+    --ed-card-2: #F2EDE6;
+    --ed-orange: #FF7A1A;
+    --ed-deep: #B45309;
+
+    --accent: #B45309;
+    --accent-hover: #9A4708;
+    --accent-active: #7C3A07;
+    --accent-subtle: rgba(180, 83, 9, 0.08);
+    --bg-secondary: #F2EDE6;
+    --bg-grouped: #FFFFFF;
+    --fill-primary: #E6E0D8;
+    --fill-secondary: #F2EDE6;
+    --fill-tertiary: #FAF8F5;
+    --fill-quaternary: #FAF8F5;
+    --label-primary: #1F1E1D;
+    --label-secondary: #59544F;
+    --label-tertiary: #6E6862;
+    --separator: #E6E0D8;
+    --separator-opaque: #E6E0D8;
+    --color-info: #B45309;
+    --gradient-accent: #FF7A1A;
+    --success-gradient: #3F6F50;
+    --danger-gradient: #B4392B;
+}
+:root body { background: #fff; color: var(--ed-ink); }
+:root .section-alt { background: #fff !important; }
+:root .app-bar { background: rgba(255, 255, 255, 0.94) !important; }
+
+/* ---------- 카드 ---------- */
+:root .naver-card,
+:root .air-quality-item,
+:root .flight-table,
+:root .trail-block,
+:root .cctv-card,
+:root .hero-status-card,
+:root .eat-card,
+:root .search-filter-box,
+:root #inline-lost-guide,
+:root .wiz-q,
+:root .pl-card,
+:root .pb-hero,
+:root .pb-base {
+    background: var(--ed-card) !important;
+    border: 0 !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+}
+:root .cctv-card, :root .eat-card, :root .pb-hero, :root .flight-table { overflow: hidden; }
+
+/* ---------- 탭: 알약 대신 밑줄 ---------- */
+:root .flight-tabs,
+:root .weather-view-tabs,
+:root .pl-seg,
+:root .view-toggle-container {
+    background: none !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--ed-line) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+:root .flight-tab,
+:root .view-tab,
+:root .pl-seg-btn,
+:root .view-toggle-btn {
+    background: none !important;
+    border: 0 !important;
+    border-bottom: 3px solid transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: var(--ed-sub) !important;
+    margin-bottom: -1px;
+    min-height: 46px;
+}
+:root .flight-tab *, :root .pl-seg-btn *, :root .view-toggle-btn * { color: inherit !important; }
+:root .flight-tab.active,
+:root .view-tab.active,
+:root .pl-seg-btn.active, :root .pl-seg-btn.on, :root .pl-seg-btn[aria-selected="true"],
+:root .view-toggle-btn.active {
+    color: var(--ed-ink) !important;
+    border-bottom-color: var(--ed-orange) !important;
+    font-weight: 800;
+}
+
+/* ---------- 버튼 ---------- */
+:root .search-btn,
+:root .res-submit-btn,
+:root .pl-btn-add,
+:root .pb-combo-btn {
+    background: var(--ed-orange) !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    color: var(--ed-ink) !important;
+}
+:root .search-btn *, :root .res-submit-btn *, :root .pl-btn-add * { color: inherit !important; }
+:root .lost-report-btn,
+:root .hallasan-action-btn,
+:root .push-optin-btn,
+:root .loc-selected-btn,
+:root .header-summary-btn,
+:root .eat-near-btn, :root .eat-more-btn, :root .eat-load-more,
+:root .pl-chip,
+:root .eat-btn-tool, :root .eat-btn:not(.eat-btn-main):not(.wish-btn) {
+    background: #fff !important;
+    border: 1px solid #DDD6CC !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    color: var(--ed-ink) !important;
+}
+:root .lost-report-btn *, :root .push-optin-btn *, :root .hallasan-action-btn *, :root .loc-selected-btn *, :root .header-summary-btn *, :root .eat-btn-tool * { color: inherit !important; }
+:root .pl-chip.on, :root .pl-chip.active, :root .pl-chip[aria-pressed="true"] {
+    background: var(--ed-ink) !important; border-color: var(--ed-ink) !important; color: #fff !important;
+}
+:root .wish-btn { background: #fff; border: 1px solid #DDD6CC; border-radius: 12px; color: var(--ed-ink); }
+:root .wish-btn i { color: #C4566A; }
+:root .wish-btn.on { background: var(--ed-ink); border-color: var(--ed-ink); color: #fff; }
+:root .wish-btn.on i { color: #fff; }
+
+/* ---------- 입력칸 ---------- */
+:root .form-input, :root .date-input, :root .filter-select, :root .flight-search-input, :root .eat-search,
+:root .party-btn {
+    background: #fff !important;
+    border: 1px solid #DDD6CC !important;
+    box-shadow: none !important;
+}
+:root .form-input, :root .date-input, :root .filter-select, :root .flight-search-input, :root .eat-search { border-radius: 12px !important; }
+:root .form-input:focus, :root .date-input:focus, :root .filter-select:focus, :root .flight-search-input:focus, :root .eat-search:focus {
+    border-color: var(--ed-deep) !important;
+}
+
+/* ---------- 날씨 ---------- */
+:root .current-val, :root .current-weather-main .unit { color: var(--ed-ink) !important; }
+:root .weather-outlook { background: #fff !important; border-radius: 12px !important; }
+:root .weather-outlook > div:first-child { color: #3F6F50 !important; }
+:root .hourly-wrapper { border: 0 !important; }
+:root .hourly-legend { background: var(--ed-card) !important; }
+:root .hourly-col.date-summary-col, :root .hourly-col.sun-col { background: #F2EDE6 !important; }
+:root .h-pop, :root .w-pop, :root .p-blue, :root .h-sticky-date-bar { color: #2F6F8F !important; }
+:root .h-meta-val { color: var(--ed-sub); }
+:root .weekly-card { background: none !important; border: 0 !important; border-radius: 12px !important; }
+:root .weekly-card.active { background: #fff !important; }
+:root .weekly-card .w-date { color: var(--ed-ink) !important; }
+:root .weekly-card .w-max { color: #B4392B !important; }
+:root .weekly-card .w-min { color: #2F6F8F !important; }
+:root .location-tab { background: #fff !important; border: 1px solid #DDD6CC !important; color: var(--ed-ink) !important; box-shadow: none !important; }
+:root .location-tab.active { background: var(--ed-ink) !important; border-color: var(--ed-ink) !important; color: #fff !important; }
+:root .group-label { color: var(--ed-deep) !important; box-shadow: none !important; }
+
+/* ---------- 공항 ---------- */
+:root .flight-row { background: none !important; border-color: var(--ed-line) !important; }
+:root .flight-header { background: none !important; color: var(--ed-sub) !important; }
+:root .flight-now-divider { background: #F2EDE6 !important; }
+:root .flight-now-divider * { color: var(--ed-deep) !important; }
+:root .flight-row .badge { background: none !important; padding-left: 0; padding-right: 0; }
+:root .flight-row .badge-success { color: #2F6B45 !important; }
+:root .flight-row .badge-danger { color: #B4392B !important; }
+:root .flight-row .badge-warning { color: var(--ed-deep) !important; }
+
+/* ---------- 한라산 ---------- */
+:root .hero-badge { background: none !important; padding: 0 !important; }
+:root .hero-status-card.open .hero-badge, :root .hero-status-card.open .hero-badge * { color: #2F6B45 !important; }
+:root .hero-status-card:not(.open) .hero-badge, :root .hero-status-card:not(.open) .hero-badge * { color: #B4392B !important; }
+:root .trail-status-badge { background: none !important; box-shadow: none !important; }
+:root .trail-status-badge, :root .trail-status-badge * { color: #B4392B !important; }
+:root .trail-status-badge.open, :root .trail-status-badge.open * { color: #2F6B45 !important; }
+:root .trail-status-badge.partial, :root .trail-status-badge.partial * { color: var(--ed-deep) !important; }
+:root .t-info-line { background: none !important; border-color: var(--ed-line) !important; }
+:root .cctv-tag { background: rgba(31, 30, 29, 0.72) !important; }
+
+/* ---------- 맛집 ---------- */
+:root .eat-beta { background: var(--ed-card) !important; color: var(--ed-sub) !important; }
+:root .eat-beta * { color: inherit; }
+:root .eat-rank { background: #fff !important; color: var(--ed-ink) !important; }
+:root .eat-rating { color: var(--ed-deep) !important; }
+:root .eat-price { color: var(--ed-ink) !important; }
+:root .eat-rv { background: none !important; padding-left: 0; padding-right: 0; color: var(--ed-sub); }
+:root .eat-badge { background: #F2EDE6 !important; color: var(--ed-sub) !important; }
+:root .eat-ct { background: #FFE8D6 !important; border: 1px solid #FFD3B0 !important; color: var(--ed-ink) !important; }
+:root .eat-book-cta { background: #fff !important; border: 1px solid #DDD6CC !important; color: var(--ed-ink) !important; }
+:root .eat-ct *, :root .eat-book-cta * { color: inherit !important; }
+:root .eat-btn-main { background: #fff !important; border: 1px solid #DDD6CC !important; color: var(--ed-ink) !important; }
+:root .eat-btn-main * { color: inherit !important; }
+:root details.eat-more > summary { color: var(--ed-ink) !important; }
+
+/* ---------- 축제·분실물 ---------- */
+:root .festival-img { box-shadow: none !important; border-radius: 14px !important; }
+:root .festival-img .tag { background: rgba(31, 30, 29, 0.78) !important; }
+:root .highlight { color: var(--ed-deep) !important; }
+:root .marquee-container { background: var(--ed-card) !important; }
+:root #btn-lost-guide * { color: inherit !important; }
+
+/* ---------- 예약 ---------- */
+:root .res-type-badge, :root .res-notice-card {
+    background: var(--ed-card) !important;
+    border: 1px solid var(--ed-line) !important;
+    color: var(--ed-ink) !important;
+}
+:root .res-notice-card * { color: inherit; }
+
+/* ---------- 파티박스 (로즈 → 먹색·주황) ---------- */
+:root .pb-step { background: none !important; }
+:root .pb-step.on { background: var(--ed-card) !important; }
+:root .pb-step.on b { background: var(--ed-ink) !important; color: #fff !important; }
+:root .pb-step.on, :root .pb-step.on span { color: var(--ed-ink) !important; }
+:root .pb-beta { background: var(--ed-card) !important; color: var(--ed-sub) !important; }
+:root .pb-beta-tag, :root .pb-kind { background: rgba(31, 30, 29, 0.78) !important; color: #fff !important; }
+:root .pb-hero-scene { color: var(--ed-deep) !important; }
+:root .pb-hero-price, :root .pb-hero-price * { color: var(--ed-ink) !important; }
+:root .pb-hero-incl { background: #F2EDE6 !important; color: var(--ed-sub) !important; }
+:root .pb-how { background: var(--ed-card) !important; }
+
+/* ---------- 바닥글 ---------- */
+:root .app-footer { background: var(--ed-card) !important; border-color: var(--ed-line) !important; }
+
+/* ---------- 예약 종류 선택: 배경을 바꾸며 사라진 화살표 복구 ---------- */
+:root select.res-type-badge {
+    background: var(--ed-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%231F1E1D' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M1 1.5 6 6.5l5-5'/%3E%3C/svg%3E") no-repeat right 14px center / 12px 8px !important;
+}
+
+/* ---------- 축제: 가운데 → 왼쪽 정렬 ---------- */
+:root .festival-info { align-items: flex-start; }
+:root .festival-title, :root .festival-date { text-align: left; }
+
+/* ---------- 분실물 안내 ---------- */
+:root #inline-lost-guide i { color: var(--ed-ink) !important; }
+
+/* ---------- 한라산 코스: 칸 → 한 줄씩 (휴대폰) ---------- */
+@media (max-width: 767px) {
+    :root .trails-grid { grid-template-columns: 1fr !important; gap: 0 !important; padding: 4px 16px !important; margin-bottom: 24px; border-radius: 16px; background: var(--ed-card); }
+    :root .trail-block {
+        display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px;
+        min-height: 0; padding: 14px 0; text-align: left;
+        border-bottom: 1px solid var(--ed-line) !important; border-radius: 0 !important; overflow: visible;
+    }
+    :root .trail-block:last-child { border-bottom: 0 !important; }
+    :root .trail-block:hover { transform: none; }
+    :root .t-status-line, :root .t-name-line, :root .t-info-line { padding: 0; justify-content: flex-start; width: auto; }
+    :root .t-name-line { grid-column: 1; grid-row: 1; }
+    :root .t-info-line { grid-column: 1; grid-row: 2; border: 0 !important; }
+    :root .t-status-line { grid-column: 2; grid-row: 1 / span 2; }
+    :root .t-name-line h4 { font-size: 1rem; text-align: left; line-height: 1.35; }
+    :root .t-info-line span { font-size: 0.82rem; font-weight: 500; color: var(--ed-sub); text-align: left; }
+    :root .trail-status-badge { padding: 0; font-size: 0.85rem; }
+    :root .probability-block .prob-main { grid-column: 2; }
+    :root .probability-block .prob-footer { grid-column: 1; grid-row: 1; }
+    :root .probability-block .prob-value-large { font-size: 1.15rem; color: var(--ed-ink); }
+}
+
+/* ---------- 마무리 ---------- */
+:root .flight-row { border-left: 0 !important; }
+:root .flight-now-divider { border-left: 0 !important; }
+:root .weekly-card.active { box-shadow: none !important; }
+:root .main-logo { background: none !important; -webkit-text-fill-color: var(--ed-ink) !important; color: var(--ed-ink) !important; text-shadow: none !important; filter: none !important; }
+:root .home-trip-btn, :root .btn-primary:not(.lost-report-btn), :root .eat-panel-done, :root .oreum-panel-done {
+    background: var(--ed-orange) !important; border-color: var(--ed-orange) !important; box-shadow: none !important; color: var(--ed-ink) !important;
+}
+:root .home-trip-btn *, :root .btn-primary:not(.lost-report-btn) * { color: inherit !important; }
+/* 홈 소식 띠 */
+:root .weather-alert-card.marquee-alert-card, :root .weather-alert-card.notice-alert-card {
+    background: var(--ed-card) !important; border: 0 !important; box-shadow: none !important;
+}
+:root .marquee-alert-card .alert-type-badge, :root .notice-alert-card .alert-type-badge {
+    background: none !important; color: var(--ed-deep) !important; padding-left: 4px !important; padding-right: 4px !important; box-shadow: none !important;
+}
+:root .alert-type-badge * { color: inherit; }
+/* 여행 브리핑 탭 */
+:root .pl-trip-tabs { background: #fff !important; border: 0 !important; border-bottom: 1px solid var(--ed-line) !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none !important; }
+:root .pl-trip-tab { background: none !important; border: 0 !important; border-bottom: 3px solid transparent !important; border-radius: 0 !important; box-shadow: none !important; color: var(--ed-sub) !important; margin-bottom: -1px; }
+:root .pl-trip-tab.active { color: var(--ed-ink) !important; border-bottom-color: var(--ed-orange) !important; }
+/* 나머지 카드·패널 */
+:root .oreum-card, :root .oreum-list > *, :root .pl-course-card, :root .eat-panel, :root .oreum-panel, :root .lost-trust, :root .pws-tip-box {
+    background: var(--ed-card) !important; border: 0 !important; border-radius: 16px !important; box-shadow: none !important; color: var(--ed-ink) !important;
+}
+:root .pws-tip-box { background: #fff !important; }
+:root .oreum-list > * { overflow: hidden; }
+:root .oreum-transport { background: #fff !important; border-radius: 12px !important; }
+:root .lost-trust i, :root .lost-trust-more { color: var(--ed-deep) !important; }
+:root .eat-status-open { color: #2F6B45 !important; }
+:root .oreum-shot-kind { background: rgba(31, 30, 29, 0.72) !important; }
+:root .pws-stat-val.p-blue, :root .pwc-low, :root .pwc-day-name.p-blue { color: #2F6F8F !important; }
+/* 맛집: 긴 가게 이름이 가격에 밀려 잘게 줄바꿈되지 않게 가격을 아래 줄로 (휴대폰) */
+@media (max-width: 480px) {
+    :root .eat-card .eat-head { flex-wrap: wrap; }
+    :root .eat-card .eat-name-wrap { flex: 1 1 70% !important; }
+    :root .eat-card .eat-head > .eat-price { flex: 1 0 100%; text-align: left; }
+    :root .eat-card .eat-head > .eat-price small { display: inline; margin-right: 6px; }
+}
+/* 소개 글: 중국어가 화면 밖으로 나가지 않게 */
+:root .seo-intro p { word-break: normal !important; overflow-wrap: anywhere; }
+/* 흐린 글자 대비 */
+:root .section-alt [style*="f08c00" i], :root .section-alt [style*="240, 140, 0"], :root .pws-stat-val.p-orange, :root .section-alt .p-orange { color: var(--ed-deep) !important; }
+:root .hourly-legend .h-date, :root .hourly-legend .h-time, :root .hourly-legend span { color: #6E6862 !important; }
+:root .lost-spec-chip { color: var(--ed-deep) !important; border-color: #DDB48C !important; }
+:root .pws-stat-val { color: var(--ed-ink); }
+:root .hourly-col.date-summary-col, :root .hourly-col.date-summary-col .h-time { color: #6E6862 !important; }
+:root .hourly-col.date-summary-col[style], :root .hourly-col.date-summary-col * { color: #59544F !important; }
+:root .eat-card .eat-price .eat-cny { margin-left: 6px; }
+:root .past-weather-section .pws-stat-val, :root #pws-avg-temp { color: var(--ed-ink); }
+/* 작은 글자 대비 */
+:root .date-summary-col .h-time, :root .air-val small, :root .air-val { color: #59544F !important; }
+:root .air-val { color: var(--ed-ink) !important; }
+:root .air-circle.status-good .air-text { color: #2F6B45 !important; }
+:root .air-circle.status-fair .air-text { color: var(--ed-deep) !important; }
+:root #pws-avg-temp, :root #pws-avg-temp * { color: var(--ed-ink) !important; }
+/* 맛집 지도: 하늘색 → 크림 톤 */
+:root .ez-map { background: transparent !important; }
+:root .ez-map svg { background: #F3F1EC !important; border-radius: 16px; }
+:root .ez-c0 { fill: #FBEFE2; } :root .ez-c1 { fill: #E9EEF0; } :root .ez-c2 { fill: #E9F0E8; } :root .ez-c3 { fill: #F0EAF0; }
+:root .ez-mini-bar { background: var(--ed-card); }
+/* 팝업 */
+:root .modal-content { background: #fff !important; box-shadow: none; }
+:root .modal-content .btn-primary i { color: inherit !important; }
+:root #modal-ios-block, :root #modal-aos-block { background: var(--ed-card) !important; }
+:root .modal-input, :root .modal-textarea, :root .modal-copy-input { background: #fff !important; border: 1px solid #DDD6CC !important; border-radius: 12px !important; }
+:root .h-time[style] { color: #59544F !important; }
+:root .upsell-plan-price { color: var(--ed-deep) !important; }
+:root .share-modal-content { padding: 28px 20px 24px !important; }
+:root #app-download-modal div[style*="#e0f2fe"] { background: var(--ed-card) !important; border-color: #E6E0D8 !important; }
+:root #app-download-modal div[style*="#e0f2fe"] * { color: var(--ed-ink) !important; }
