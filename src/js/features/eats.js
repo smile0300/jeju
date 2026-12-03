@@ -217,7 +217,7 @@ function wishCoords() {
             const o = OREUMS.find(x => x.id === w.key);
             if (o) pts.push([o.lat, o.lng]);
         } else if (w.k === 'eat' && EATS) {
-            const e = EATS.find(x => x.n === w.key);
+            const e = EATS.find(x => x.n === w.key || x.al?.includes(w.key));
             if (e?.ll) pts.push(e.ll);
         }
     }
@@ -256,7 +256,7 @@ function hayOf(d) {
     const l = lang();
     if (!d._hay || d._hayL !== l) {
         d._hay = [
-            d.n, zhStoreAlias(d.n), d.nz, d.ne,
+            d.n, ...(d.al || []), zhStoreAlias(d.n), d.nz, d.ne,
             d.s, translateFoodText(d.s, 'zh'), translateFoodText(d.s, 'en'),
             d.mn, translateFoodText(d.mn, 'zh'), translateFoodText(d.mn, 'en'),
             d.rv?.zh, d.rv?.en, d.a,

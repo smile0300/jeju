@@ -106,7 +106,7 @@ function stopVisit(ko, suggested = false) {
  */
 export function toVisit(w, ctx) {
     if (w.k === 'eat') {
-        const d = ctx.eats?.find(x => x.n === w.key);
+        const d = ctx.eats?.find(x => x.n === w.key || x.al?.includes(w.key));
         return d ? eatVisit(d, w.id) : null;
     }
     if (w.k === 'stop') return STOP_INDEX.has(w.key) || STOP_POS[w.key] ? stopVisit(w.key) : null;

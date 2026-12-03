@@ -185,6 +185,31 @@ for (const d of DATA) {
     console.log('단골식당 신규', added);
 }
 
+// ── 확인된 오류 수정 (tools/eats_fixes.json): 주소·좌표 덮어쓰기, 중복 가게 합치기 ──
+// 합쳐도 나머지 가게의 id는 그대로 둔다. 지운 이름은 al에 남겨 예전에 담은 일정·공유 링크가 이어지게 한다.
+{
+    const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, 'eats_fixes.json'), 'utf8'));
+    const find = n => {
+        const hit = rows.filter(r => r.n === n);
+        if (hit.length !== 1) throw new Error(`eats_fixes.json: '${n}' ${hit.length}곳`);
+        return hit[0];
+    };
+    for (const [n, v] of Object.entries(FIX.set)) Object.assign(find(n), v);
+    for (const [dropN, keepN] of Object.entries(FIX.merge)) {
+        const drop = find(dropN), keep = find(keepN);
+        for (const [k, v] of Object.entries(drop)) {
+            if (k === 'id') continue;
+            if (['t', 'cu'].includes(k)) keep[k] = [...new Set([...(keep[k] || []), ...v])];
+            else if (k === 'why' && keep.why && !keep.why.includes(v)) keep.why += ' / ' + v;
+            else if (keep[k] === undefined) keep[k] = v;
+        }
+        if (keep.cu.length > 1) keep.cu = keep.cu.filter(c => c !== 'other');
+        keep.al = [...(keep.al || []), dropN];
+        rows.splice(rows.indexOf(drop), 1);
+    }
+    console.log('오류 수정', Object.keys(FIX.set).length, '· 중복 합침', Object.keys(FIX.merge).length);
+}
+
 // 지도 구역 키(z): 좌표가 어느 구역 폴리곤에 들어가는지 (tools/jeju_zones_rings.json, execution/build_jeju_zones.js)
 // 해안선 단순화로 바다에 찍힌 가게는 가장 가까운 구역 경계로 붙인다
 {
@@ -250,7 +275,7 @@ const final = `// 자동 생성 파일 — 직접 고치지 말 것. tools/build
 // 출처: '제주 후보지 선별' 아티팩트 (식당·카페, 폐업 제외) + tools/eats_trend.js (방송·20·30대 인기, 구글맵 검증) + 단골식당(tools/eats_regular.json) · ${new Date().toISOString().slice(0, 10)}
 // 키: n 이름 · c food|cafe · cu 음식종류 · s 세부유형 · mn 대표메뉴 · a 주소 · ar 세부지역 · p [1인 최소,최대]원 · pt 가격 원문
 //     g 구글평점 · gr 구글리뷰 · nr 네이버리뷰 · w 최대대기(분) · h 영업시간 · off 정기휴무 · t 태그 · why 선정근거 · ph 사진포인트
-//     cn 주의사항 · tel 연락처 · pr 우선순위 · ln 네이버 플레이스 · lk 카카오맵 · ct 캐치테이블 id · ll [위도, 경도] · z 지도 구역(jeju-zones.js)
+//     cn 주의사항 · tel 연락처 · pr 우선순위 · ln 네이버 플레이스 · lk 카카오맵 · ct 캐치테이블 id · ll [위도, 경도] · z 지도 구역(jeju-zones.js) · al 합친 가게의 예전 이름
 export const EATS = ${JSON.stringify(rows)};
 `;
 fs.writeFileSync(path.join(__dirname, '..', 'src', 'data', 'eats.js'), final);
