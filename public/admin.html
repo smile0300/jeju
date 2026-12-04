@@ -566,7 +566,7 @@
   }
 
   // 고객 접수 칸 (GAS ADMIN_LOST_CUSTOMER_COLS 와 같게)
-  var LOST_CUST_FIELDS = [['ItemCategory', '분실 물품'], ['ItemColor', '색상'], ['HasIdCard', '신분증·카드 포함 (Y)'], ['EnglishName', '영문명'],
+  var LOST_CUST_FIELDS = [['WechatId', '위챗 ID'], ['ItemCategory', '분실 물품'], ['ItemColor', '색상'], ['HasIdCard', '신분증·카드 포함 (Y)'], ['EnglishName', '영문명'],
     ['Specifics', '특징'], ['Date', '분실일'], ['Time', '분실 시각'], ['City', '도시'], ['RegionCategory', '지역'], ['DetailLocation', '상세 장소'],
     ['HotelName', '호텔'], ['hotelRoom', '객실'], ['HotelBooker', '예약자'], ['HotelDates', '숙박일'],
     ['CarNumber', '차량번호'], ['BoardLoc', '탑승 장소'], ['BoardTime', '탑승 시각'], ['AlightLoc', '하차 장소'], ['AlightTime', '하차 시각']];
@@ -611,7 +611,7 @@
     if (str(r['경찰접수번호'])) cust.appendChild(el('div', 'notes', '⚠ 이미 경찰에 등록된 건입니다 (' + str(r['경찰접수번호']) + '). 여기서 고쳐도 경찰 신고 내용은 바뀌지 않으니, 필요하면 경찰민원24에서 따로 수정하세요.'));
     LOST_CUST_FIELDS.forEach(function (p) {
       var h = p[0];
-      if (h !== 'ItemCategory' && h !== 'Specifics' && h !== 'Date' && h !== 'DetailLocation' && !str(r[h]) && !(h in r)) return;   // 시트에 없는 열은 숨김
+      if (h !== 'WechatId' && h !== 'ItemCategory' && h !== 'Specifics' && h !== 'Date' && h !== 'DetailLocation' && !str(r[h]) && !(h in r)) return;   // 시트에 없는 열은 숨김
       var f;
       if (h === 'HasIdCard') {
         f = sel('HasIdCard', ['', 'Y']);
@@ -622,11 +622,12 @@
         var inp = f.querySelector('input');
         if (h === 'Date' && inp) inp.type = /^\d{4}-\d{2}-\d{2}$/.test(str(r[h])) || !str(r[h]) ? 'date' : 'text';
         if (h === 'EnglishName' && inp) inp.placeholder = '여권 영문명 (대문자, 고객 본인 것만)';
+        if (h === 'WechatId' && inp) inp.placeholder = '위챗 ID (휴대폰 번호 말고)';
       }
       f.querySelector('label').textContent = p[1];
       cust.appendChild(f);
     });
-    cust.appendChild(el('div', 'hint', '저장하면 한국어 번역을 다시 만들고, 다음 크론(최대 15분)에 분류·습득물 후보·신고서를 새로 계산합니다.'));
+    cust.appendChild(el('div', 'hint', '저장하면 한국어 번역을 다시 만들고, 다음 크론(최대 15분)에 분류·습득물 후보·신고서를 새로 계산합니다. 위챗 ID만 고치면 재계산은 안 하고, 새 친구 요청도 자동으로 보내지 않습니다 — 이미 친구면 备注를 JL번호로 달아 주세요.'));
     form.appendChild(cust);
     var msg = el('p', 'error');
     msg.hidden = true;
@@ -661,6 +662,7 @@
       card.replaceWith(fresh);
       var q = data.queue === '등록대기' ? ' · 작업 큐 등록대기 (30분 안에 경찰 등록)' : data.queue ? ' · 작업 큐: ' + data.queue : '';
       var lg = data.ledger ? ' · 정산표: ' + data.ledger : '';
+      if (fields.WechatId !== undefined) lg += ' · 위챗 ID 바뀜: 접수 5일 안이면 새 ID로 친구인지 확인(요청은 안 보냄)';
       if (data.retriage) lg += data.retriage === '재판정 요청' ? ' · 후보 재계산 요청됨 (최대 15분)' : data.retriage === 'not-queued' ? ' · 아직 판정 전 (크론이 새로 판정)' : ' · 재판정: ' + data.retriage;
       if (data.ledger && data.ledger.indexOf('입력') !== -1) delete state.data.Ledger;   // 정산 탭을 열 때 새로 받아 오게
       var ok = el('p', 'ok', '✅ 저장됨: ' + data.written.join(', ') + q + lg);

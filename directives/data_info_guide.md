@@ -493,3 +493,4 @@
 - 분실신고 카드 '📦 대리수령으로' → 붙여넣기(이름·주소·전화 자동 입력, 신분증 번호는 저장 안 함) → `POST /api/admin/sheet {action:'lostToProxy', row, fields}` → GAS `admin_lost_to_proxy`(adminLostToProxy) → handleProxyPickup_ 재사용, LostRef = 분실 행. 위챗 ID·UA 는 LostReport 에서.
 - 같은 LostRef 가 이미 있으면 거절(+2분 중복 방지). adminList(LostReport)가 `_proxy`(케이스 번호)를 붙여 카드에 '📦 대리수령 jeju-…' 로 표시.
 - **배포 순서**: GAS 먼저, 그다음 사이트 push.
+- (12-04) 분실신고 '📝 고객 접수 내용 수정'에 **위챗 ID** 추가 — GAS `ADMIN_LOST_CONTACT_COLS`, 공백 제거, 재판정 안 함, 바뀌면 '위챗친구' 칸에 "위챗ID 수정 … 친구 확인 다시 필요". 친구 자동화(tools/minwon24.js)는 5일 대기 중인 건만 새 ID로 '친구인지' 확인하고 새 요청은 보내지 않음.

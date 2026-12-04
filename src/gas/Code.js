@@ -1176,7 +1176,10 @@ var ADMIN_LOST_COLS = ['찾기상품', '결제상태', '경찰접수번호', '�
 var ADMIN_LOST_CUSTOMER_COLS = ['ItemCategory', 'ItemColor', 'HasIdCard', 'EnglishName', 'Specifics', 'City', 'RegionCategory',
   'Date', 'Time', 'DetailLocation', 'HotelName', 'hotelRoom', 'HotelBooker', 'HotelDates',
   'CarNumber', 'BoardLoc', 'BoardTime', 'AlightLoc', 'AlightTime'];
+// 위챗 ID — 고객이 잘못 적은 경우 운영자가 고친다. 재판정은 필요 없고, '위챗친구' 칸에 다시 확인하라고 남긴다
+var ADMIN_LOST_CONTACT_COLS = ['WechatId'];
 function adminLostCustomerValue_(h, v) {
+  if (h === 'WechatId') return v.replace(/\s/g, '');
   if (h === 'EnglishName') return v.toUpperCase().replace(/[^A-Z' .-]/g, '').slice(0, 60);
   if ((h === 'Time' || h === 'BoardTime' || h === 'AlightTime') && v) return "'" + v;   // 접수 때처럼 시각을 글자로
   return v;
@@ -1276,7 +1279,7 @@ function adminLostToProxy(data) {
 function adminLostUpdate(data) {
   if (!adminAuthorized_(data.key)) return adminJson_({ result: 'error', message: 'unauthorized' });
   var row = parseInt(data.row, 10);
-  var names = Object.keys(data.fields || {}).filter(function (h) { return ADMIN_LOST_COLS.indexOf(h) !== -1 || ADMIN_LOST_CUSTOMER_COLS.indexOf(h) !== -1; });
+  var names = Object.keys(data.fields || {}).filter(function (h) { return ADMIN_LOST_COLS.indexOf(h) !== -1 || ADMIN_LOST_CUSTOMER_COLS.indexOf(h) !== -1 || ADMIN_LOST_CONTACT_COLS.indexOf(h) !== -1; });
   if (!(row >= 2) || !names.length) return adminJson_({ result: 'error', message: '수정할 수 없는 칸' });
   var custNames = names.filter(function (h) { return ADMIN_LOST_CUSTOMER_COLS.indexOf(h) !== -1; });
   var lock = LockService.getScriptLock();
@@ -1288,9 +1291,14 @@ function adminLostUpdate(data) {
     var before = sheet.getRange(row, 1, 1, headers.length).getDisplayValues()[0];
     names.forEach(function (h) {
       var v = String(data.fields[h]).trim();
-      if (custNames.indexOf(h) !== -1) v = adminLostCustomerValue_(h, v);
+      if (custNames.indexOf(h) !== -1 || h === 'WechatId') v = adminLostCustomerValue_(h, v);
       sheet.getRange(row, headers.indexOf(h) + 1).setValue(v);
     });
+    if (names.indexOf('WechatId') !== -1 && before[headers.indexOf('WechatId')] !== String(data.fields.WechatId).replace(/\s/g, '')) {
+      var fc = ensureHeaders_(sheet, ['위챗친구']).indexOf('위챗친구') + 1;
+      headers = headerRow_(sheet);
+      sheet.getRange(row, fc).setValue('위챗ID 수정 ' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'MM-dd HH:mm') + ' — 친구 확인 다시 필요');
+    }
     var retriage = '';
     if (custNames.length) {
       if (custNames.some(function (h) { return LOST_SOURCE_HEADERS.indexOf(h) !== -1; })) translateLostRow_(sheet, headers, row);
