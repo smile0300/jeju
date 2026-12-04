@@ -468,13 +468,101 @@
     if (str(r['경찰접수번호'])) act.appendChild(copyBtn('접수번호 복사', str(r['경찰접수번호'])));
     c.appendChild(act);
     editBtn.addEventListener('click', function () {
-      var f = c.querySelector('form.edit');
+      var f = c.querySelector('form.edit:not(.to-proxy)');
       if (f) { f.remove(); editBtn.textContent = '✏️ 수정'; return; }
       c.insertBefore(lostEditForm(c, r), act.nextSibling);
       editBtn.textContent = '닫기';
     });
+    if (str(r._proxy)) {
+      act.appendChild(el('span', 'badge info', '📦 대리수령 ' + str(r._proxy)));
+    } else {
+      var pxBtn = el('button', 'sub', '📦 대리수령으로');
+      pxBtn.type = 'button';
+      act.appendChild(pxBtn);
+      pxBtn.addEventListener('click', function () {
+        var f = c.querySelector('form.to-proxy');
+        if (f) { f.remove(); return; }
+        c.insertBefore(lostProxyForm(c, r), act.nextSibling);
+      });
+    }
     c.appendChild(rawDetails(r));
     return c;
+  }
+
+  // 분실 건 → 대리수령 접수. 고객이 보낸 글(姓名·地址·电话)을 붙여 넣으면 칸을 채운다 (신분증 번호는 저장하지 않음)
+  function lostProxyForm(card, r) {
+    var form = el('form', 'edit to-proxy');
+    var paste = field('paste', '');
+    paste.querySelector('label').textContent = '고객이 보낸 정보 붙여넣기 (이름·주소·전화 자동 입력)';
+    var pin = paste.querySelector('input'), pta = el('textarea');
+    pta.id = pin.id;
+    pta.placeholder = '姓名：…\n地址：…\n联系电话：…';
+    pin.replaceWith(pta);
+    form.appendChild(paste);
+    var brand = str(r.Specifics).match(/(?:品牌|브랜드|Brand)[^:：\n]*[:：]\s*([^\n]+)/i);
+    var isHotel = str(r.HotelName) || /호텔|酒店/.test(str(r.RegionCategory));
+    var F = [['itemName', '물품 이름', brand ? brand[1].trim() : str(r.ItemCategory) === '기타' ? '' : r.ItemCategory],
+      ['proxyLocationType', '보관 장소 종류', isHotel ? '호텔' : str(r['찾은습득물']) ? '경찰서' : ''],
+      ['hotelName', '호텔 이름', r.HotelName], ['hotelBooker', '예약자', r.HotelBooker], ['roomNum', '객실', r.hotelRoom],
+      ['locDetail', '보관 장소 설명', ''], ['mgmtNumber', '관리번호', r['찾은습득물']],
+      ['requesterName', '받는 사람', ''], ['phone', '연락처', ''], ['address', '받을 주소', '']];
+    var inputs = {};
+    F.forEach(function (d) {
+      var w;
+      if (d[0] === 'proxyLocationType') {
+        w = el('div');
+        w.appendChild(el('label', '', d[1]));
+        var s = el('select');
+        s.name = d[0];
+        ['', '호텔', '공항', '경찰서', '택시', '버스', '기타'].forEach(function (o) { var op = el('option', '', o || '(선택)'); op.value = o; s.appendChild(op); });
+        s.value = d[2];
+        w.appendChild(s);
+        inputs[d[0]] = s;
+      } else {
+        w = field(d[0], d[2]);
+        w.querySelector('label').textContent = d[1];
+        inputs[d[0]] = w.querySelector('[name]');
+      }
+      form.appendChild(w);
+    });
+    pta.addEventListener('input', function () {
+      var t = pta.value;
+      [['requesterName', /(?:收件人|收货人|姓名|이름|name)\s*[:：]\s*([^\n]+)/i], ['phone', /(?:联系电话|聯絡電話|手机号码|手机号|手机|手機|电话|電話|연락처|phone)\s*[:：]\s*([+\d][\d\s-]{6,})/i],
+        ['address', /(?:收货地址|详细地址|地址|주소|address)\s*[:：]\s*([^\n]+)/i]].forEach(function (p) {
+        var m = t.match(p[1]);
+        if (m) inputs[p[0]].value = m[1].trim();
+      });
+    });
+    form.appendChild(el('div', 'notes', '위챗 ID는 분실 접수에서 가져옵니다. 접수하면 다음 자동 실행 때 고객에게 위챗 접수 안내가 나갑니다.'));
+    var save = el('button', 'save', '대리수령 접수');
+    save.type = 'submit';
+    var msg = el('p', 'error');
+    msg.hidden = true;
+    form.appendChild(save);
+    form.appendChild(msg);
+    form.addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var fields = {};
+      Object.keys(inputs).forEach(function (k) { fields[k] = inputs[k].value.trim(); });
+      if (!fields.itemName || !fields.proxyLocationType) { msg.textContent = '물품 이름과 보관 장소 종류를 입력하세요.'; msg.hidden = false; return; }
+      save.disabled = true;
+      save.textContent = '접수 중…';
+      msg.hidden = true;
+      try {
+        var data = await api('POST', { action: 'lostToProxy', row: r._row, fields: fields });
+        r._proxy = data.caseId;
+        delete state.data.SuccessStories;   // 대리수령 탭을 열 때 새로 받아 오게
+        var fresh = lostCard(r);
+        card.replaceWith(fresh);
+        fresh.appendChild(el('p', 'ok', '✅ 대리수령 ' + data.caseId + ' 접수됨'));
+      } catch (e) {
+        msg.textContent = e.message;
+        msg.hidden = false;
+        save.disabled = false;
+        save.textContent = '대리수령 접수';
+      }
+    });
+    return form;
   }
 
   // 고객 접수 칸 (GAS ADMIN_LOST_CUSTOMER_COLS 와 같게)
@@ -566,6 +654,7 @@
       var data = await api('POST', { sheet: 'LostReport', row: r._row, fields: fields });
       var rows = state.data.LostReport.rows;
       var i = rows.indexOf(r);
+      if (r._proxy) data.row._proxy = r._proxy;   // 저장 응답에는 대리수령 연결이 없음
       if (i !== -1) rows[i] = data.row;
       buildFilter();
       var fresh = lostCard(data.row);

@@ -90,6 +90,18 @@ export async function onRequestPost({ request, env }) {
   try {
     const body = await request.json();
     if (body.sheet === 'Ledger') return await saveLedger(env, body);
+    // 분실신고 → 대리수령 새 케이스 (GAS adminLostToProxy 가 필요한 칸만 받고 중복을 막음)
+    if (body.action === 'lostToProxy') {
+      const row = parseInt(body.row, 10);
+      if (!(row >= 2) || !body.fields || typeof body.fields !== 'object') return respond({ error: '접수할 내용이 없습니다.' }, 400);
+      const res = await readGas(await fetch(String(env.ADMIN_GAS_URL).trim(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'admin_lost_to_proxy', key: env.ADMIN_LOOKUP_SECRET || '', row, fields: body.fields }),
+      }));
+      if (res.result !== 'success') throw new Error(res.message || '접수 실패');
+      return respond(res);
+    }
     // 분실신고: 운영 칸 + 고객 접수 칸(ADMIN_LOST_CUSTOMER_COLS, 고치면 재판정) / 예약: 진행·안내메모·메모 칸만 (GAS가 허용 칸을 다시 막음)
     if (body.sheet === 'LostReport' || body.sheet === 'Reservation') {
       const row = parseInt(body.row, 10);

@@ -130,6 +130,7 @@ function doPost(e) {
     // 관리자 페이지 수정 (functions/api/admin/sheet.js) — 관리자 키로 따로 인증
     if (data.type === 'admin_update') return adminUpdate(data);
     if (data.type === 'admin_lost_update') return adminLostUpdate(data);
+    if (data.type === 'admin_lost_to_proxy') return adminLostToProxy(data);
     if (data.type === 'admin_ledger_save') return adminLedgerSave(data);
     if (data.type === 'admin_res_update') return adminResUpdate(data);
 
@@ -551,7 +552,7 @@ function regionFromAddress_(addr) {
   return '';
 }
 
-function handleProxyPickup_(data) {
+function handleProxyPickup_(data, foundRoute) {
   var ss = SpreadsheetApp.openById(SHEET_ID);
   var timestamp = new Date();
 
@@ -642,7 +643,7 @@ function handleProxyPickup_(data) {
   successSheet.getRange(rowNum, 1, 1, headers.length).setValues([rowByHeaders_(headers, fieldMap)]);
   // 후보 페이지 '这是我的' → 대리수령: 고객이 그 습득물을 자기 것이라고 고른 것 → 분실 접수에 정답으로 남김 (실패해도 접수는 그대로)
   if (fieldMap.LostRef && data.mgmtNumber) {
-    try { recordFoundItem_(fieldMap.LostRef, data.mgmtNumber, '후보페이지→대리수령 ' + newCaseId); } catch (err) { Logger.log('recordFoundItem_ ' + err); }
+    try { recordFoundItem_(fieldMap.LostRef, data.mgmtNumber, (foundRoute || '후보페이지') + '→대리수령 ' + newCaseId); } catch (err) { Logger.log('recordFoundItem_ ' + err); }
   }
 
   notifyAdmin(
@@ -1148,6 +1149,7 @@ function adminList(params) {
   if (data.length <= 1) return adminJson_({ headers: [], rows: [] });
   var headers = data[0].map(function (h) { return h ? h.toString().trim() : ''; });
 
+  var proxyOf = name === 'LostReport' ? proxyByLostRef_() : null;   // 이미 대리수령으로 넘어간 분실 건 표시
   var rows = [];
   for (var i = data.length - 1; i >= 1; i--) {
     var row = data[i];
@@ -1158,6 +1160,7 @@ function adminList(params) {
     }
     // LostReport 한국어 번역 칸 — Desc_ko 헤더가 있으면 그 열, 없으면 예전 V열(헤더 없음)
     if (name === 'LostReport') { var koIdx = lostTranslateCols_(headers).ko - 1; obj._ko = adminCell_(row[koIdx] !== undefined ? row[koIdx] : ''); }
+    if (proxyOf && proxyOf[i + 1]) obj._proxy = proxyOf[i + 1];
     rows.push(obj);
   }
   return adminJson_({ headers: headers.filter(Boolean), rows: rows });
@@ -1213,6 +1216,63 @@ function recordFoundItem_(lostRow, atcId, route) {
   sheet.getRange(row, headers.indexOf('찾은일') + 1).setValue(Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'));
   return 'ok';
 }
+/** 분실 접수 행 번호(LostRef) → 대리수령 케이스 번호. 같은 분실 건이 여러 개면 가장 나중 것 */
+function proxyByLostRef_() {
+  var sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName('SuccessStories');
+  var out = {};
+  if (!sheet || sheet.getLastRow() < 2) return out;
+  var headers = headerRow_(sheet);
+  var ref = headers.indexOf('LostRef'), id = headers.indexOf('CaseId');
+  if (ref === -1 || id === -1) return out;
+  sheet.getRange(2, 1, sheet.getLastRow() - 1, headers.length).getDisplayValues().forEach(function (r) {
+    var n = parseInt(r[ref], 10);
+    if (n >= 2 && String(r[id]).trim()) out[n] = String(r[id]).trim();
+  });
+  return out;
+}
+
+/**
+ * 관리자 페이지 '대리수령으로' — 분실 접수 한 건을 대리수령(SuccessStories) 새 케이스로 만든다
+ * data: { key, row, fields: { itemName, proxyLocationType, hotelName, roomNum, locDetail, mgmtNumber, requesterName, phone, address } }
+ * 위챗 ID·기기 정보는 LostReport 에서 가져온다. 여권·예약 사진은 없음. 이미 넘긴 건이면 새로 만들지 않는다.
+ */
+var LOST_TO_PROXY_FIELDS = ['itemName', 'proxyLocationType', 'hotelName', 'hotelBooker', 'roomNum', 'locDetail', 'mgmtNumber', 'requesterName', 'phone', 'address'];
+function adminLostToProxy(data) {
+  if (!adminAuthorized_(data.key)) return adminJson_({ result: 'error', message: 'unauthorized' });
+  var row = parseInt(data.row, 10);
+  var sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName('LostReport');
+  if (!sheet || !(row >= 2) || row > sheet.getLastRow()) return adminJson_({ result: 'error', message: '행 없음' });
+  var req = {};
+  LOST_TO_PROXY_FIELDS.forEach(function (k) { req[k] = String((data.fields || {})[k] || '').trim(); });
+  if (!req.itemName || !req.proxyLocationType) return adminJson_({ result: 'error', message: '물품 이름과 보관 장소는 꼭 필요합니다' });
+  // 두 번 눌러도 케이스가 두 개 생기지 않게 (handleProxyPickup_ 이 자기 잠금을 쓰므로 여기서는 표시만)
+  var cache = CacheService.getScriptCache(), guard = 'lost2proxy_' + row;
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var exist = proxyByLostRef_()[row];
+    if (exist) return adminJson_({ result: 'error', message: '이미 대리수령 ' + exist + ' 로 접수된 건입니다' });
+    if (cache.get(guard)) return adminJson_({ result: 'error', message: '접수 처리 중입니다. 잠시 뒤 새로고침해 주세요' });
+    cache.put(guard, '1', 120);
+  } finally {
+    lock.releaseLock();
+  }
+  var headers = headerRow_(sheet);
+  var vals = sheet.getRange(row, 1, 1, headers.length).getDisplayValues()[0];
+  var get = function (h) { var i = headers.indexOf(h); return i === -1 ? '' : String(vals[i] || '').trim(); };
+  req.contact = get('WechatId');
+  req.userAgent = get('UserAgent');
+  req.lostRef = String(row);
+  try {
+    var res = JSON.parse(handleProxyPickup_(req, '관리자').getContent());
+    if (res.result !== 'success') { cache.remove(guard); return adminJson_({ result: 'error', message: res.message || '접수 실패' }); }
+    return adminJson_({ result: 'success', caseId: res.caseId, row: row });
+  } catch (err) {
+    // 케이스 줄이 이미 만들어졌을 수 있어 표시는 지우지 않는다 (2분 뒤 풀림)
+    return adminJson_({ result: 'error', message: '접수 중 오류: ' + err + ' — 대리수령 탭에 줄이 생겼는지 확인해 주세요' });
+  }
+}
+
 function adminLostUpdate(data) {
   if (!adminAuthorized_(data.key)) return adminJson_({ result: 'error', message: 'unauthorized' });
   var row = parseInt(data.row, 10);
