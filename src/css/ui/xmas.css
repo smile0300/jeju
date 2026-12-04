@@ -34,13 +34,6 @@ html.xmas .home-grid .home-item::before {
     background: url('./xmas/cap.svg') center / 100% 100% no-repeat;
 }
 html.xmas .home-grid .home-item .coming-soon-badge { top: 18px; }
-html.xmas .home-grid .item-icon { position: relative; }
-html.xmas .home-grid .item-icon:has(> .jli)::after { content: ''; position: absolute; width: 22px; height: 22px; pointer-events: none; background: none center / contain no-repeat; }
-html.xmas .home-grid .item-icon:has(> .jli-hallasan)::after { right: -7px; top: -4px; background-image: url('./xmas/tree.svg'); }
-html.xmas .home-grid .item-icon:has(> .jli-airport)::after { right: -9px; top: -2px; background-image: url('./xmas/hat.svg'); }
-html.xmas .home-grid .item-icon:has(> .jli-lost)::after { right: -11px; top: -3px; background-image: url('./xmas/bow.svg'); }
-html.xmas .home-grid .item-icon:has(> .jli-course)::after { left: -14px; top: 0; background-image: url('./xmas/tree.svg'); }
-html.xmas .home-grid .item-icon:has(> .jli-eats)::after { left: -13px; top: -2px; background-image: url('./xmas/cane.svg'); }
 /* 아이콘 색을 선명하게 */
 html.xmas .home-grid .jli-weather,html.xmas .home-grid .jli-weather-now,html.xmas .home-grid .jli-weather-past { color: #1E88E5 !important; }
 html.xmas .home-grid .jli-hallasan,html.xmas .home-grid .jli-oreum { color: #18A05E !important; }

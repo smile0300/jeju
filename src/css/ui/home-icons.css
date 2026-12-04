@@ -1,4 +1,5 @@
-/* 홈 버튼 아이콘 — 한 획 선화(W1). SVG를 마스크로 써서 배경이 투명하고 색은 여기서만 정한다.
+/* 홈 버튼 아이콘 — 제주 스티커 일러스트(2026-12, Gemini 제작). home-icons/sticker/*.webp(168×138px, 투명 배경, 면적 기준으로 크기 통일).
+   색이 그림에 들어 있으므로 color는 쓰지 않는다. 옛 선화 SVG(home-icons/*.svg)는 되돌릴 때를 위해 남겨 둔다.
    뒤로가기 상태에서는 home.js가 ph-bold ph-arrow-left로 바꾸므로 같은 높이의 칸을 유지한다. */
 .home-grid .item-icon {
     display: flex;
@@ -23,44 +24,42 @@
 .home-grid .home-item.item-reward .coming-soon-badge { visibility: inherit !important; }
 .home-grid .jli {
     display: block;
-    width: 44px;
-    height: 44px;
-    background-color: currentColor;
-    -webkit-mask: var(--jli) center / contain no-repeat;
-    mask: var(--jli) center / contain no-repeat;
+    width: 56px;
+    height: 46px;
+    background: var(--jli) center / contain no-repeat;
 }
 .home-grid .item-icon .color-weather { color: #4F8FB8; }
 .home-grid .item-icon .color-hallasan { color: #4E7F5E; }
 .home-grid .item-icon .color-lost { color: #8374A8 !important; }
 .home-grid .item-icon .color-reservation { color: #C4566A; }
 .home-grid .item-icon .color-food { color: #5B6670; }
-.home-grid .jli-weather { --jli: url('./home-icons/weather.svg'); color: #4F8FB8 !important; }
-.home-grid .jli-hallasan { --jli: url('./home-icons/hallasan.svg'); color: #4E7F5E !important; }
-.home-grid .jli-airport { --jli: url('./home-icons/airport.svg'); color: #2F6F8F !important; }
-.home-grid .jli-festival { --jli: url('./home-icons/festival.svg'); color: #C08A12 !important; }
-.home-grid .jli-lost { --jli: url('./home-icons/lost.svg'); color: #8374A8 !important; }
-.home-grid .jli-reservation { --jli: url('./home-icons/reservation.svg'); color: #C4566A !important; }
-.home-grid .jli-course { --jli: url('./home-icons/course.svg'); color: #E8782A !important; }
-.home-grid .jli-charter { --jli: url('./home-icons/charter.svg'); color: #5B6670 !important; }
-.home-grid .jli-eats { --jli: url('./home-icons/eats.svg'); color: #C5533A !important; }
-.home-grid .jli-beauty { --jli: url('./home-icons/beauty.svg'); color: #C4566A !important; }
-.home-grid .jli-restaurant { --jli: url('./home-icons/restaurant.svg'); color: #C5533A !important; }
-.home-grid .jli-activity { --jli: url('./home-icons/activity.svg'); color: #2F6F8F !important; }
-.home-grid .jli-cake { --jli: url('./home-icons/cake.svg'); color: #E8782A !important; }
-.home-grid .jli-anniversary { --jli: url('./home-icons/anniversary.svg'); color: #8374A8 !important; }
-.home-grid .jli-snap { --jli: url('./home-icons/snap.svg'); color: #C08A12 !important; }
-.home-grid .jli-camera { --jli: url('./home-icons/camera.svg'); color: #5B6670 !important; }
-.home-grid .jli-other { --jli: url('./home-icons/other.svg'); color: #2F6F8F !important; }
-.home-grid .jli-lost-search { --jli: url('./home-icons/lost-search.svg'); color: #8374A8 !important; }
-.home-grid .jli-lost-status { --jli: url('./home-icons/lost-status.svg'); color: #8374A8 !important; }
-.home-grid .jli-lost-register { --jli: url('./home-icons/lost-register.svg'); color: #8374A8 !important; }
-.home-grid .jli-lost-proxy { --jli: url('./home-icons/lost-proxy.svg'); color: #8374A8 !important; }
-.home-grid .jli-pinche { --jli: url('./home-icons/pinche.svg'); color: #5B6670 !important; }
-.home-grid .jli-taxi { --jli: url('./home-icons/taxi.svg'); color: #5B6670 !important; }
-.home-grid .jli-van { --jli: url('./home-icons/van.svg'); color: #5B6670 !important; }
-.home-grid .jli-weather-now { --jli: url('./home-icons/weather-now.svg'); color: #4F8FB8 !important; }
-.home-grid .jli-weather-past { --jli: url('./home-icons/weather-past.svg'); color: #4F8FB8 !important; }
-.home-grid .jli-oreum { --jli: url('./home-icons/oreum.svg'); color: #4E7F5E !important; }
+.home-grid .jli-weather { --jli: url('./home-icons/sticker/weather.webp'); }
+.home-grid .jli-hallasan { --jli: url('./home-icons/sticker/hallasan.webp'); }
+.home-grid .jli-airport { --jli: url('./home-icons/sticker/airport.webp'); }
+.home-grid .jli-festival { --jli: url('./home-icons/sticker/festival.webp'); }
+.home-grid .jli-lost { --jli: url('./home-icons/sticker/lost.webp'); }
+.home-grid .jli-reservation { --jli: url('./home-icons/sticker/reservation.webp'); }
+.home-grid .jli-course { --jli: url('./home-icons/sticker/course.webp'); }
+.home-grid .jli-charter { --jli: url('./home-icons/sticker/charter.webp'); }
+.home-grid .jli-eats { --jli: url('./home-icons/sticker/eats.webp'); }
+.home-grid .jli-beauty { --jli: url('./home-icons/sticker/beauty.webp'); }
+.home-grid .jli-restaurant { --jli: url('./home-icons/sticker/restaurant.webp'); }
+.home-grid .jli-activity { --jli: url('./home-icons/sticker/activity.webp'); }
+.home-grid .jli-cake { --jli: url('./home-icons/sticker/cake.webp'); }
+.home-grid .jli-anniversary { --jli: url('./home-icons/sticker/anniversary.webp'); }
+.home-grid .jli-snap { --jli: url('./home-icons/sticker/snap.webp'); }
+.home-grid .jli-camera { --jli: url('./home-icons/sticker/camera.webp'); }
+.home-grid .jli-other { --jli: url('./home-icons/sticker/other.webp'); }
+.home-grid .jli-lost-search { --jli: url('./home-icons/sticker/lost-search.webp'); }
+.home-grid .jli-lost-status { --jli: url('./home-icons/sticker/lost-status.webp'); }
+.home-grid .jli-lost-register { --jli: url('./home-icons/sticker/lost-register.webp'); }
+.home-grid .jli-lost-proxy { --jli: url('./home-icons/sticker/lost-proxy.webp'); }
+.home-grid .jli-pinche { --jli: url('./home-icons/sticker/pinche.webp'); }
+.home-grid .jli-taxi { --jli: url('./home-icons/sticker/taxi.webp'); }
+.home-grid .jli-van { --jli: url('./home-icons/sticker/van.webp'); }
+.home-grid .jli-weather-now { --jli: url('./home-icons/sticker/weather-now.webp'); }
+.home-grid .jli-weather-past { --jli: url('./home-icons/sticker/weather-past.webp'); }
+.home-grid .jli-oreum { --jli: url('./home-icons/sticker/oreum.webp'); }
 
 /* 펼침 상태: 아이콘 색과 부딪히던 색 바탕을 흰 칸 + 크림색 뒤로가기로 통일 */
 .home-grid .home-item.item-lost-sub,
